@@ -20,6 +20,7 @@ class StatisticsScreen extends ConsumerWidget {
     final activeDuit = ref.watch(activeDuitProvider);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           activeDuit.isSemua
@@ -29,11 +30,11 @@ class StatisticsScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+          padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 12.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Filter Jenis Catatan (Semua / Harian / Saldo / Tabungan / Pencapaian)
+              // Filter Jenis Catatan
               _buildLedgerFilter(context, ref, filter),
 
               const SizedBox(height: 12),
@@ -41,22 +42,27 @@ class StatisticsScreen extends ConsumerWidget {
               // 1. Pemilih Periode & Panah Navigasi
               _buildPeriodSelector(context, ref, filter),
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
 
               statsAsync.when(
                 data: (data) {
-                  final isEmpty = data.totalIncome == 0 && data.totalExpense == 0;
+                  final isEmpty =
+                      data.totalIncome == 0 && data.totalExpense == 0;
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Panah Geser Periode & Label
-                      _buildPeriodNavigation(context, ref, filter, data.periodLabel),
+                      _buildPeriodNavigation(
+                        context,
+                        ref,
+                        filter,
+                        data.periodLabel,
+                      ),
 
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 18),
 
                       if (isEmpty) ...[
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
                         EmptyState(
                           title:
                               'Belum Ada Transaksi ${activeDuit.isSemua ? '' : activeDuit.label}',
@@ -69,17 +75,17 @@ class StatisticsScreen extends ConsumerWidget {
                         // 2. Ringkasan: Pemasukan, Pengeluaran, dan Selisih
                         _buildSummaryCard(context, data),
 
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 22),
 
                         // 3. Donut Chart Pengeluaran per Kategori
                         _buildCategoryPieChartSection(context, ref, data),
 
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 22),
 
                         // 4. Bar Chart Perbandingan Pemasukan vs Pengeluaran
                         _buildComparisonBarChartSection(context, data),
 
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 22),
 
                         // 5. Daftar Pengeluaran Terbesar (Top 3)
                         _buildTopCategoriesSection(context, data),
@@ -97,7 +103,8 @@ class StatisticsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 40),
                   child: ErrorState(
                     title: 'Gagal Memuat Statistik',
-                    message: 'Tidak dapat menampilkan data statistik keuangan. Silakan coba lagi.',
+                    message:
+                        'Tidak dapat menampilkan data statistik keuangan. Silakan coba lagi.',
                     onRetry: () => ref.invalidate(statisticsDataProvider),
                   ),
                 ),
@@ -109,7 +116,7 @@ class StatisticsScreen extends ConsumerWidget {
     );
   }
 
-  // Filter Jenis Catatan (Semua / Harian / Saldo / Tabungan / Pencapaian)
+  // Filter Jenis Catatan
   Widget _buildLedgerFilter(
     BuildContext context,
     WidgetRef ref,
@@ -117,18 +124,35 @@ class StatisticsScreen extends ConsumerWidget {
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final options = [
-      {'id': 'all', 'label': 'Semua', 'icon': Icons.all_inclusive_rounded},
-      {'id': 'daily', 'label': 'Harian', 'icon': Icons.today_rounded},
+      {
+        'id': 'all',
+        'label': 'Semua',
+        'icon': Icons.all_inclusive_rounded,
+        'color': AppColors.duitSemua,
+      },
+      {
+        'id': 'daily',
+        'label': 'Harian',
+        'icon': Icons.today_rounded,
+        'color': AppColors.duitHarian,
+      },
       {
         'id': 'balance',
         'label': 'Saldo',
-        'icon': Icons.account_balance_rounded
+        'icon': Icons.account_balance_rounded,
+        'color': AppColors.duitSaldo,
       },
-      {'id': 'saving', 'label': 'Tabungan', 'icon': Icons.savings_rounded},
+      {
+        'id': 'saving',
+        'label': 'Tabungan',
+        'icon': Icons.savings_rounded,
+        'color': AppColors.duitTabungan,
+      },
       {
         'id': 'goal',
         'label': 'Pencapaian',
-        'icon': Icons.emoji_events_rounded
+        'icon': Icons.emoji_events_rounded,
+        'color': AppColors.duitPencapaian,
       },
     ];
 
@@ -136,59 +160,96 @@ class StatisticsScreen extends ConsumerWidget {
       height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
         itemCount: options.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final opt = options[index];
           final isSelected = filter.ledger == opt['id'];
-          return FilterChip(
-            selected: isSelected,
-            avatar: Icon(
-              opt['icon'] as IconData,
-              size: 16,
-              color: isSelected
-                  ? AppColors.darkAccent
-                  : (isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary),
-            ),
-            label: Text(
-              opt['label'] as String,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          final chipColor = opt['color'] as Color;
+          final fg = AppColors.contrastText(chipColor);
+
+          return GestureDetector(
+            onTap: () {
+              final ledgerId = opt['id'] as String;
+              ref.read(statsFilterProvider.notifier).state =
+                  filter.copyWith(ledger: ledgerId);
+              ref
+                  .read(activeDuitProvider.notifier)
+                  .select(DuitSelection.fromLedger(ledgerId));
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.darkAccent
-                    : (isDark ? Colors.white : AppColors.darkAccent),
+                    ? chipColor
+                    : (isDark ? AppColors.darkCard : AppColors.lightCard),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isSelected
+                      ? (isDark ? AppColors.darkStrongBorder : AppColors.inkBlack)
+                      : AppColors.borderFor(isDark),
+                  width: 1.5,
+                ),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: AppColors.shadowFor(isDark),
+                          offset: const Offset(2, 2),
+                          blurRadius: 0,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    opt['icon'] as IconData,
+                    size: 15,
+                    color: isSelected
+                        ? fg
+                        : (isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.lightTextSecondary),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    opt['label'] as String,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: isSelected
+                          ? fg
+                          : (isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.inkBlack),
+                    ),
+                  ),
+                ],
               ),
             ),
-            selectedColor: AppColors.primary,
-            checkmarkColor: AppColors.darkAccent,
-            onSelected: (val) {
-              if (val) {
-                final ledgerId = opt['id'] as String;
-                ref.read(statsFilterProvider.notifier).state =
-                    filter.copyWith(ledger: ledgerId);
-                ref
-                    .read(activeDuitProvider.notifier)
-                    .select(DuitSelection.fromLedger(ledgerId));
-              }
-            },
           );
         },
       ),
     );
   }
 
-  // 1. Pemilih Periode: Minggu ini / Bulan ini / Tahun ini
-  Widget _buildPeriodSelector(BuildContext context, WidgetRef ref, StatsFilter filter) {
+  // 1. Pemilih Periode: Minggu / Bulan / Tahun (Segmented Neo-Brutalisme)
+  Widget _buildPeriodSelector(
+    BuildContext context,
+    WidgetRef ref,
+    StatsFilter filter,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : const Color(0xFFF2ECE1),
-        borderRadius: BorderRadius.circular(999),
+      padding: const EdgeInsets.all(3),
+      decoration: NeoBrutal.pillDecoration(
+        context,
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        shadowOffset: const Offset(2, 2),
       ),
       child: Row(
         children: [
@@ -209,31 +270,36 @@ class StatisticsScreen extends ConsumerWidget {
   ) {
     final isSelected = currentFilter.period == period;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeBg = isDark ? AppColors.primary : AppColors.inkBlack;
+    final activeFg = isDark ? AppColors.inkBlack : Colors.white;
 
     return Expanded(
       child: GestureDetector(
         onTap: () {
           ref.read(statsFilterProvider.notifier).state = StatsFilter(
             period: period,
-            offset: 0, // Reset ke periode terkini saat tab berganti
+            offset: 0,
+            ledger: currentFilter.ledger,
           );
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            color: isSelected ? activeBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Center(
             child: Text(
               title,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
                 color: isSelected
-                    ? AppColors.darkAccent
-                    : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
+                    ? activeFg
+                    : (isDark
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary),
               ),
             ),
           ),
@@ -252,125 +318,171 @@ class StatisticsScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final canGoForward = filter.offset < 0;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        IconButton(
-          icon: const Icon(Icons.chevron_left_rounded, size: 28),
-          onPressed: () {
-            ref.read(statsFilterProvider.notifier).state = filter.copyWith(
-              offset: filter.offset - 1,
-            );
-          },
-        ),
-        Expanded(
-          child: Text(
-            periodLabel,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      decoration: NeoBrutal.pillDecoration(
+        context,
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        shadowOffset: const Offset(2, 2),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          IconButton(
+            icon: const Icon(Icons.chevron_left_rounded, size: 24),
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              ref.read(statsFilterProvider.notifier).state = filter.copyWith(
+                offset: filter.offset - 1,
+              );
+            },
+          ),
+          Expanded(
+            child: Text(
+              periodLabel,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.lightTextPrimary,
+              ),
             ),
           ),
-        ),
-        IconButton(
-          icon: Icon(
-            Icons.chevron_right_rounded,
-            size: 28,
-            color: canGoForward
-                ? (isDark ? Colors.white : AppColors.darkAccent)
-                : (isDark ? Colors.white24 : Colors.black12),
+          IconButton(
+            icon: Icon(
+              Icons.chevron_right_rounded,
+              size: 24,
+              color: canGoForward
+                  ? (isDark ? Colors.white : AppColors.inkBlack)
+                  : (isDark ? Colors.white24 : Colors.black26),
+            ),
+            visualDensity: VisualDensity.compact,
+            onPressed: canGoForward
+                ? () {
+                    ref.read(statsFilterProvider.notifier).state =
+                        filter.copyWith(offset: filter.offset + 1);
+                  }
+                : null,
           ),
-          onPressed: canGoForward
-              ? () {
-                  ref.read(statsFilterProvider.notifier).state = filter.copyWith(
-                    offset: filter.offset + 1,
-                  );
-                }
-              : null,
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  // 2. Ringkasan: Total Pemasukan, Pengeluaran, Selisih
+  // 2. Ringkasan: Kartu KPI Berwarna Neo-Brutalisme (Pemasukan, Pengeluaran, Selisih)
   Widget _buildSummaryCard(BuildContext context, StatisticsData data) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isPositive = data.netDifference >= 0;
-    final diffColor = isPositive ? AppColors.income : AppColors.expense;
+    final diffColor = isPositive
+        ? (isDark ? AppColors.incomeBright : AppColors.income)
+        : AppColors.expense;
 
-    return AppCard(
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              // Pemasukan
-              Expanded(
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: AppCard(
+                color: AppColors.brutalMint,
+                border: Border.all(
+                  color:
+                      isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+                  width: 1.6,
+                ),
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pemasukan',
+                      'PEMASUKAN',
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                        color: AppColors.inkBlack.withValues(alpha: 0.8),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    AnimatedRupiahCounter(
-                      amount: data.totalIncome,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.income,
+                    const SizedBox(height: 6),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedRupiahCounter(
+                        amount: data.totalIncome,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: AppColors.inkBlack,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Container(height: 36, width: 1, color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
-              const SizedBox(width: 16),
-              // Pengeluaran
-              Expanded(
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AppCard(
+                color: AppColors.brutalCoral,
+                border: Border.all(
+                  color:
+                      isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+                  width: 1.6,
+                ),
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pengeluaran',
+                      'PENGELUARAN',
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    AnimatedRupiahCounter(
-                      amount: data.totalExpense,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.expense,
+                    const SizedBox(height: 6),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedRupiahCounter(
+                        amount: data.totalExpense,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        AppCard(
+          color: isDark ? AppColors.darkCard : AppColors.primary,
+          border: Border.all(
+            color: isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+            width: 1.6,
           ),
-          const Divider(height: 28),
-          // Selisih
-          Row(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Selisih Bersih',
+                'SELISIH BERSIH',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.7,
+                  color:
+                      isDark ? AppColors.darkTextPrimary : AppColors.inkBlack,
                 ),
               ),
               AnimatedRupiahCounter(
@@ -378,34 +490,33 @@ class StatisticsScreen extends ConsumerWidget {
                 prefix: isPositive ? '+ ' : '- ',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  color: diffColor,
+                  fontWeight: FontWeight.w900,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: isDark ? diffColor : AppColors.inkBlack,
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   // 3. Donut Chart Pengeluaran per Kategori
-  Widget _buildCategoryPieChartSection(BuildContext context, WidgetRef ref, StatisticsData data) {
+  Widget _buildCategoryPieChartSection(
+    BuildContext context,
+    WidgetRef ref,
+    StatisticsData data,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return AppCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Proporsi Pengeluaran Kategori',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 20),
+          const BrutalSectionHeader(title: 'Proporsi Pengeluaran Kategori'),
+          const SizedBox(height: 18),
           if (data.categoryExpenses.isEmpty || data.totalExpense <= 0)
             Center(
               child: Padding(
@@ -414,15 +525,17 @@ class StatisticsScreen extends ConsumerWidget {
                   children: [
                     Icon(
                       Icons.pie_chart_outline_rounded,
-                      size: 48,
-                      color: isDark ? Colors.white24 : Colors.black12,
+                      size: 46,
+                      color: isDark ? Colors.white24 : Colors.black26,
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Belum ada pengeluaran pada periode ini',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.lightTextSecondary,
                       ),
                     ),
                   ],
@@ -444,18 +557,23 @@ class StatisticsScreen extends ConsumerWidget {
                       value: item.totalAmount.toDouble(),
                       title: '$pct%',
                       radius: 46,
+                      borderSide: BorderSide(
+                        color: isDark
+                            ? AppColors.darkStrongBorder
+                            : AppColors.inkBlack,
+                        width: 1.4,
+                      ),
                       titleStyle: GoogleFonts.plusJakartaSans(
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: AppColors.contrastText(color),
                       ),
                     );
                   }).toList(),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            // Legenda Kategori
+            const SizedBox(height: 18),
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -471,7 +589,16 @@ class StatisticsScreen extends ConsumerWidget {
                     Container(
                       width: 12,
                       height: 12,
-                      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(3),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.darkStrongBorder
+                              : AppColors.inkBlack,
+                          width: 1.0,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -479,16 +606,21 @@ class StatisticsScreen extends ConsumerWidget {
                         item.category.name,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                     Text(
-                      ref.watch(hideBalanceProvider) ? '$pct% (Rp ••••••)' : '$pct% (${formatRupiah(item.totalAmount)})',
+                      ref.watch(hideBalanceProvider)
+                          ? '$pct% (Rp ••••••)'
+                          : '$pct% (${formatRupiah(item.totalAmount)})',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.lightTextSecondary,
                       ),
                     ),
                   ],
@@ -502,14 +634,16 @@ class StatisticsScreen extends ConsumerWidget {
   }
 
   // 4. Bar Chart Perbandingan Pemasukan vs Pengeluaran
-  Widget _buildComparisonBarChartSection(BuildContext context, StatisticsData data) {
+  Widget _buildComparisonBarChartSection(
+    BuildContext context,
+    StatisticsData data,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final points = data.comparisonPoints;
     if (points.isEmpty) {
       return const SizedBox.shrink();
     }
 
-    // Cari nilai maksimum untuk scaling
     int maxVal = 0;
     for (final p in points) {
       if (p.income > maxVal) maxVal = p.income;
@@ -518,31 +652,30 @@ class StatisticsScreen extends ConsumerWidget {
     final double maxY = maxVal > 0 ? (maxVal * 1.25) : 100000;
 
     return AppCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Arus Kas Masuk vs Keluar',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+              const Expanded(
+                child: BrutalSectionHeader(title: 'Arus Kas Masuk vs Keluar'),
               ),
-              // Indikator Warna
               Row(
                 children: [
-                  _buildLegendIndicator('Masuk', AppColors.income),
-                  const SizedBox(width: 12),
-                  _buildLegendIndicator('Keluar', AppColors.expense),
+                  _buildLegendIndicator(context, 'Masuk', AppColors.brutalMint),
+                  const SizedBox(width: 10),
+                  _buildLegendIndicator(
+                    context,
+                    'Keluar',
+                    AppColors.brutalCoral,
+                  ),
                 ],
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 22),
           SizedBox(
             height: 180,
             child: BarChart(
@@ -552,15 +685,31 @@ class StatisticsScreen extends ConsumerWidget {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (val) => FlLine(
-                    color: (isDark ? Colors.white : Colors.black).withOpacity(0.06),
+                    color: (isDark ? Colors.white : AppColors.inkBlack)
+                        .withValues(alpha: 0.12),
                     strokeWidth: 1,
+                    dashArray: [4, 4],
                   ),
                 ),
-                borderData: FlBorderData(show: false),
+                borderData: FlBorderData(
+                  show: true,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: AppColors.borderFor(isDark),
+                      width: 1.4,
+                    ),
+                  ),
+                ),
                 titlesData: FlTitlesData(
-                  leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: const AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
@@ -574,7 +723,7 @@ class StatisticsScreen extends ConsumerWidget {
                               points[idx].label,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                                 color: isDark
                                     ? AppColors.darkTextSecondary
                                     : AppColors.lightTextSecondary,
@@ -594,15 +743,27 @@ class StatisticsScreen extends ConsumerWidget {
                     barRods: [
                       BarChartRodData(
                         toY: p.income.toDouble(),
-                        color: AppColors.income,
+                        color: AppColors.brutalMint,
                         width: points.length > 7 ? 6 : 9,
-                        borderRadius: BorderRadius.circular(4),
+                        borderSide: BorderSide(
+                          color: AppColors.borderFor(isDark),
+                          width: 1.0,
+                        ),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(3),
+                        ),
                       ),
                       BarChartRodData(
                         toY: p.expense.toDouble(),
-                        color: AppColors.expense,
+                        color: AppColors.brutalCoral,
                         width: points.length > 7 ? 6 : 9,
-                        borderRadius: BorderRadius.circular(4),
+                        borderSide: BorderSide(
+                          color: AppColors.borderFor(isDark),
+                          width: 1.0,
+                        ),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(3),
+                        ),
                       ),
                     ],
                   );
@@ -615,42 +776,51 @@ class StatisticsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildLegendIndicator(String label, Color color) {
+  Widget _buildLegendIndicator(
+    BuildContext context,
+    String label,
+    Color color,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+            border: Border.all(
+              color: isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+              width: 1.0,
+            ),
+          ),
         ),
         const SizedBox(width: 4),
         Text(
           label,
           style: GoogleFonts.plusJakartaSans(
             fontSize: 11,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],
     );
   }
 
-  // 5. Daftar Pengeluaran Terbesar (Top 3 Kategori)
-  Widget _buildTopCategoriesSection(BuildContext context, StatisticsData data) {
+  // 5. Daftar Pengeluaran Terbesar (Top 3 Kategori — seperti kartu TOP MODELS referensi)
+  Widget _buildTopCategoriesSection(
+    BuildContext context,
+    StatisticsData data,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Pengeluaran Terbesar',
-          style: GoogleFonts.plusJakartaSans(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 12),
+        const BrutalSectionHeader(title: 'Pengeluaran Terbesar'),
+        const SizedBox(height: 10),
         if (data.top3Categories.isEmpty)
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: 20),
@@ -659,7 +829,9 @@ class StatisticsScreen extends ConsumerWidget {
                 'Belum ada data pengeluaran',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
-                  color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightTextSecondary,
                 ),
               ),
             ),
@@ -679,69 +851,78 @@ class StatisticsScreen extends ConsumerWidget {
               return AnimatedListItem(
                 index: index,
                 child: AppCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: color.withOpacity(0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(iconData, color: color, size: 20),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.category.name,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 13,
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: color.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isDark
+                                    ? color.withValues(alpha: 0.7)
+                                    : AppColors.inkBlack,
+                                width: 1.4,
                               ),
-                              Text(
-                                '$pct% dari total pengeluaran',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.lightTextSecondary,
+                            ),
+                            child: Icon(iconData, color: color, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.category.name,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
-                              ),
-                            ],
+                                Text(
+                                  '$pct% dari total pengeluaran',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: isDark
+                                        ? AppColors.darkTextSecondary
+                                        : AppColors.lightTextSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        MoneyText(
-                          amount: item.totalAmount,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.expense,
+                          MoneyText(
+                            amount: item.totalAmount,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures()
+                              ],
+                              color: AppColors.expense,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(999),
-                      child: LinearProgressIndicator(
-                        value: item.percentage,
-                        minHeight: 6,
-                        backgroundColor: (isDark ? Colors.white : Colors.black).withOpacity(0.06),
-                        valueColor: AlwaysStoppedAnimation<Color>(color),
+                        ],
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 10),
+                      BrutalProgressBar(
+                        value: item.percentage,
+                        fillColor: color,
+                        height: 10,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
           ),
       ],
     );

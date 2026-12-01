@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_constants.dart';
 
+/// Kartu standar bergaya Neo-Brutalisme:
+/// border hitam solid + bayangan geser keras (hard offset shadow) tanpa blur.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -13,6 +15,8 @@ class AppCard extends StatelessWidget {
   final double? height;
   final Border? border;
   final double borderRadius;
+  final Offset shadowOffset;
+  final bool withShadow;
 
   const AppCard({
     super.key,
@@ -25,6 +29,8 @@ class AppCard extends StatelessWidget {
     this.height,
     this.border,
     this.borderRadius = AppConstants.cardBorderRadius,
+    this.shadowOffset = const Offset(3, 3),
+    this.withShadow = true,
   });
 
   @override
@@ -32,7 +38,8 @@ class AppCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor =
         color ?? (isDark ? AppColors.darkCard : AppColors.lightCard);
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final borderColor = AppColors.borderFor(isDark);
+    final shadowColor = AppColors.shadowFor(isDark);
 
     return Container(
       margin: margin,
@@ -41,14 +48,18 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cardColor,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: border ?? Border.all(color: borderColor, width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDark ? 0.2 : 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border:
+            border ??
+            Border.all(color: borderColor, width: AppConstants.borderWidth),
+        boxShadow: withShadow
+            ? [
+                BoxShadow(
+                  color: shadowColor,
+                  blurRadius: 0,
+                  offset: shadowOffset,
+                ),
+              ]
+            : null,
       ),
       child: Material(
         color: Colors.transparent,

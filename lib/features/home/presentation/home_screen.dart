@@ -25,7 +25,6 @@ class HomeScreen extends ConsumerWidget {
     final userName = ref.watch(userNameProvider);
     final activeDuit = ref.watch(activeDuitProvider);
 
-    // Siapkan map categoryId -> CategoryItem
     final categoryMap = <int, CategoryItem>{};
     categoriesAsync.whenData((categories) {
       for (final cat in categories) {
@@ -36,6 +35,7 @@ class HomeScreen extends ConsumerWidget {
     });
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: overviewAsync.when(
           data: (data) {
@@ -46,13 +46,13 @@ class HomeScreen extends ConsumerWidget {
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 20.0,
-                  vertical: 16.0,
+                  horizontal: 18.0,
+                  vertical: 14.0,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. Header Ramah
+                    // 1. Header Neo-Brutalisme (Terinspirasi Top Bar Referensi)
                     _buildHeader(context, userName, activeDuit),
 
                     const SizedBox(height: 16),
@@ -62,7 +62,7 @@ class HomeScreen extends ConsumerWidget {
 
                     const SizedBox(height: 16),
 
-                    // 2. Kartu Besar Berwarna Aksen Duit Aktif
+                    // 2. Kartu Besar Neo-Brutalisme Aksen Duit Aktif
                     _buildTotalBalanceCard(
                       context,
                       ref,
@@ -71,12 +71,12 @@ class HomeScreen extends ConsumerWidget {
                       userName,
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 22),
 
                     // 3. Baris Tombol Aksi Cepat
                     _buildQuickActionButtons(context, ref, activeDuit),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 26),
 
                     // 4. Konten Beranda Menyesuaikan Duit Aktif
                     ..._buildDuitSpecificContent(
@@ -88,7 +88,7 @@ class HomeScreen extends ConsumerWidget {
                       categoryMap,
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 28),
                   ],
                 ),
               ),
@@ -106,7 +106,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  // 1. Header Ramah
+  // 1. Header Neo-Brutalisme
   Widget _buildHeader(
     BuildContext context,
     String userName,
@@ -114,79 +114,98 @@ class HomeScreen extends ConsumerWidget {
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final greeting = userName.isNotEmpty ? 'Halo, $userName!' : 'Halo!';
+    final badgeFg = AppColors.contrastText(activeDuit.color);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              greeting,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.lightTextPrimary,
-                letterSpacing: -0.5,
+        Expanded(
+          child: Row(
+            children: [
+              // Kotak Logo Ikonik (seperti kotak kuning BR pada referensi)
+              BrutalIconBox(
+                icon: activeDuit.icon,
+                color: activeDuit.color,
+                iconColor: badgeFg,
+                size: 46,
+                iconSize: 22,
+                withShadow: true,
               ),
-            ),
-            const SizedBox(height: 4),
-
-            // Label kecil berbentuk chip dengan format "MyDuitGweh (NamaDuit)"
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: activeDuit.color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: activeDuit.color.withValues(alpha: 0.4),
-                  width: 1,
-                ),
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                transitionBuilder: (child, animation) => FadeTransition(
-                  opacity: animation,
-                  child: child,
-                ),
-                child: Row(
-                  key: ValueKey<String>(activeDuit.ledgerKey ?? 'semua'),
-                  mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(activeDuit.icon, size: 14, color: activeDuit.color),
-                    const SizedBox(width: 6),
                     Text(
-                      brandLabel(activeDuit),
+                      greeting,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.lightTextPrimary,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    // Label kecil berbentuk badge dengan format "MyDuitGweh (NamaDuit)"
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
                         color: activeDuit.color,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.darkStrongBorder
+                              : AppColors.inkBlack,
+                          width: 1.3,
+                        ),
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(opacity: animation, child: child),
+                        child: Text(
+                          brandLabel(activeDuit),
+                          key: ValueKey<String>(activeDuit.ledgerKey ?? 'semua'),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: badgeFg,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-
-        // Ikon dompet di pojok kanan atas dibuka menjadi menu bottom sheet
+        const SizedBox(width: 10),
+        // Tombol Menu Pojok Kanan Atas
         InkWell(
           onTap: () => _showHomeMenu(context),
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(10),
           child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: activeDuit.color.withValues(alpha: 0.18),
-              shape: BoxShape.circle,
+            width: 44,
+            height: 44,
+            decoration: NeoBrutal.pillDecoration(
+              context,
+              color: isDark ? AppColors.darkCard : AppColors.lightCard,
+              shadowOffset: const Offset(2.5, 2.5),
             ),
             child: Icon(
-              Icons.account_balance_wallet_rounded,
-              color: activeDuit.color,
-              size: 26,
+              Icons.menu_rounded,
+              color: isDark ? AppColors.darkTextPrimary : AppColors.inkBlack,
+              size: 22,
             ),
           ),
         ),
@@ -196,11 +215,10 @@ class HomeScreen extends ConsumerWidget {
 
   // Menu Bottom Sheet di Pojok Kanan Atas
   void _showHomeMenu(BuildContext context) {
+    final isDarkOuter = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      shape: NeoBrutal.sheetShape(isDarkOuter),
       builder: (ctx) {
         final isDark = Theme.of(ctx).brightness == Brightness.dark;
 
@@ -211,29 +229,27 @@ class HomeScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 40,
+                  width: 44,
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    color: AppColors.borderFor(isDark),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
                 ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.menu_book_rounded,
-                      color: AppColors.primary,
-                    ),
+                  leading: const BrutalIconBox(
+                    icon: Icons.menu_book_rounded,
+                    color: AppColors.primary,
+                    iconColor: AppColors.inkBlack,
+                    size: 40,
+                    iconSize: 20,
                   ),
                   title: Text(
                     'Panduan Penggunaan',
-                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   subtitle: Text(
                     'Langkah memakai aplikasi per fitur',
@@ -247,20 +263,18 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const Divider(),
                 ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.info_outline_rounded,
-                      color: Color(0xFF3B82F6),
-                    ),
+                  leading: const BrutalIconBox(
+                    icon: Icons.info_outline_rounded,
+                    color: AppColors.brutalBlue,
+                    iconColor: Colors.white,
+                    size: 40,
+                    iconSize: 20,
                   ),
                   title: Text(
                     'Tentang',
-                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   subtitle: Text(
                     'Informasi pembuat dan versi aplikasi',
@@ -274,20 +288,18 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const Divider(),
                 ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.settings_rounded,
-                      color: Color(0xFF8B5CF6),
-                    ),
+                  leading: const BrutalIconBox(
+                    icon: Icons.settings_rounded,
+                    color: AppColors.duitPencapaian,
+                    iconColor: Colors.white,
+                    size: 40,
+                    iconSize: 20,
                   ),
                   title: Text(
                     'Pengaturan',
-                    style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   subtitle: Text(
                     'Keamanan PIN, ubah nama, & data',
@@ -307,7 +319,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  // Filter Jenis Duit (Horizontal Chips)
+  // Filter Jenis Duit (Horizontal Neo-Brutalist Chips)
   Widget _buildLedgerFilterChips(
     BuildContext context,
     WidgetRef ref,
@@ -316,61 +328,111 @@ class HomeScreen extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final options = [
-      {'choice': DuitSelection.semua, 'label': 'Semua', 'icon': Icons.all_inclusive_rounded},
-      {'choice': DuitSelection.harian, 'label': 'Harian', 'icon': Icons.shopping_basket_rounded},
-      {'choice': DuitSelection.saldo, 'label': 'Saldo', 'icon': Icons.account_balance_wallet_rounded},
-      {'choice': DuitSelection.tabungan, 'label': 'Tabungan', 'icon': Icons.savings_rounded},
-      {'choice': DuitSelection.pencapaian, 'label': 'Pencapaian', 'icon': Icons.stars_rounded},
+      {
+        'choice': DuitSelection.semua,
+        'label': 'Semua',
+        'icon': Icons.all_inclusive_rounded,
+      },
+      {
+        'choice': DuitSelection.harian,
+        'label': 'Harian',
+        'icon': Icons.shopping_basket_rounded,
+      },
+      {
+        'choice': DuitSelection.saldo,
+        'label': 'Saldo',
+        'icon': Icons.account_balance_wallet_rounded,
+      },
+      {
+        'choice': DuitSelection.tabungan,
+        'label': 'Tabungan',
+        'icon': Icons.savings_rounded,
+      },
+      {
+        'choice': DuitSelection.pencapaian,
+        'label': 'Pencapaian',
+        'icon': Icons.stars_rounded,
+      },
     ];
 
     return SizedBox(
-      height: 38,
+      height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
         itemCount: options.length,
         separatorBuilder: (_, __) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final opt = options[index];
           final choice = opt['choice'] as DuitSelection;
           final isSelected = activeDuit == choice;
+          final activeFg = AppColors.contrastText(choice.color);
 
-          return FilterChip(
-            selected: isSelected,
-            avatar: Icon(
-              opt['icon'] as IconData,
-              size: 16,
-              color: isSelected
-                  ? Colors.white
-                  : (isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary),
-            ),
-            label: Text(
-              opt['label'] as String,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          return GestureDetector(
+            onTap: () {
+              ref.read(activeDuitProvider.notifier).select(choice);
+              ref.read(activeLedgerFilterProvider.notifier).state =
+                  choice.ledgerKey ?? 'all';
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
                 color: isSelected
-                    ? Colors.white
-                    : (isDark ? Colors.white : AppColors.darkAccent),
+                    ? choice.color
+                    : (isDark ? AppColors.darkCard : AppColors.lightCard),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isSelected
+                      ? (isDark ? AppColors.darkStrongBorder : AppColors.inkBlack)
+                      : AppColors.borderFor(isDark),
+                  width: 1.5,
+                ),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: AppColors.shadowFor(isDark),
+                          offset: const Offset(2, 2),
+                          blurRadius: 0,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    opt['icon'] as IconData,
+                    size: 15,
+                    color: isSelected
+                        ? activeFg
+                        : (isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.lightTextSecondary),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    opt['label'] as String,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: isSelected
+                          ? activeFg
+                          : (isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.inkBlack),
+                    ),
+                  ),
+                ],
               ),
             ),
-            selectedColor: choice.color,
-            checkmarkColor: Colors.white,
-            onSelected: (val) {
-              if (val) {
-                ref.read(activeDuitProvider.notifier).select(choice);
-                ref.read(activeLedgerFilterProvider.notifier).state =
-                    choice.ledgerKey ?? 'all';
-              }
-            },
           );
         },
       ),
     );
   }
 
-  // 2. Kartu Besar Berwarna Aksen Duit Aktif
+  // 2. Kartu Besar Neo-Brutalisme Aksen Duit Aktif
   Widget _buildTotalBalanceCard(
     BuildContext context,
     WidgetRef ref,
@@ -378,6 +440,7 @@ class HomeScreen extends ConsumerWidget {
     DuitSelection activeDuit,
     String userName,
   ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     String balanceTitle;
     if (activeDuit.isHarian) {
       balanceTitle = 'Saldo Duit Utama';
@@ -394,25 +457,18 @@ class HomeScreen extends ConsumerWidget {
     }
 
     final accentColor = activeDuit.color;
-    final darkerAccent = Color.lerp(accentColor, Colors.black, 0.18) ?? accentColor;
+    final fgColor = AppColors.contrastText(accentColor);
+    final isHidden = ref.watch(hideBalanceProvider);
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [accentColor, darkerAccent],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withValues(alpha: 0.35),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
+      padding: const EdgeInsets.all(18),
+      decoration: NeoBrutal.cardDecoration(
+        context,
+        color: accentColor,
+        borderColor: isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+        borderWidth: 2.0,
+        shadowOffset: const Offset(4, 4),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,16 +476,21 @@ class HomeScreen extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                balanceTitle,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white.withValues(alpha: 0.9),
+              Expanded(
+                child: Text(
+                  balanceTitle.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                    color: fgColor.withValues(alpha: 0.85),
+                  ),
                 ),
               ),
-              // Tombol Atur Saldo (Disembunyikan jika "Semua")
-              if (!activeDuit.isSemua)
+              if (!activeDuit.isSemua) ...[
+                const SizedBox(width: 8),
                 InkWell(
                   onTap: () {
                     if (activeDuit.isPencapaian && data.savingGoals.isEmpty) {
@@ -447,19 +508,26 @@ class HomeScreen extends ConsumerWidget {
                       duit: activeDuit,
                     );
                   },
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(8),
                   child: Opacity(
-                    opacity: (activeDuit.isPencapaian && data.savingGoals.isEmpty)
-                        ? 0.5
-                        : 1.0,
+                    opacity:
+                        (activeDuit.isPencapaian && data.savingGoals.isEmpty)
+                            ? 0.5
+                            : 1.0,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(20),
+                        color: isDark ? AppColors.darkCard : Colors.white,
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.darkStrongBorder
+                              : AppColors.inkBlack,
+                          width: 1.4,
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -468,8 +536,8 @@ class HomeScreen extends ConsumerWidget {
                             activeDuit.isPencapaian
                                 ? Icons.refresh_rounded
                                 : Icons.tune_rounded,
-                            size: 14,
-                            color: Colors.white,
+                            size: 13,
+                            color: isDark ? Colors.white : AppColors.inkBlack,
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -478,8 +546,8 @@ class HomeScreen extends ConsumerWidget {
                                 : 'Atur Saldo',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? Colors.white : AppColors.inkBlack,
                             ),
                           ),
                         ],
@@ -487,9 +555,10 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -500,34 +569,39 @@ class HomeScreen extends ConsumerWidget {
                     amount: data.totalBalance,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: -0.5,
+                      fontWeight: FontWeight.w900,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                      color: fgColor,
+                      letterSpacing: -0.8,
                     ),
                   ),
                 ),
               ),
               IconButton(
                 icon: Icon(
-                  ref.watch(hideBalanceProvider)
+                  isHidden
                       ? Icons.visibility_off_rounded
                       : Icons.visibility_rounded,
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: fgColor,
                   size: 22,
                 ),
-                tooltip: ref.watch(hideBalanceProvider)
-                    ? 'Tampilkan Saldo'
-                    : 'Sembunyikan Saldo',
-                onPressed: () => ref.read(hideBalanceProvider.notifier).toggle(),
+                tooltip: isHidden ? 'Tampilkan Saldo' : 'Sembunyikan Saldo',
+                onPressed: () =>
+                    ref.read(hideBalanceProvider.notifier).toggle(),
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
+          // Panel Pemasukan & Pengeluaran bergaya kotak metrik Neo-Brutalisme
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.95),
-              borderRadius: BorderRadius.circular(16),
+              color: isDark ? AppColors.darkCard : Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+                width: 1.5,
+              ),
             ),
             child: Row(
               children: [
@@ -535,17 +609,12 @@ class HomeScreen extends ConsumerWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: AppColors.income.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_downward_rounded,
-                          size: 16,
-                          color: AppColors.income,
-                        ),
+                      const BrutalIconBox(
+                        icon: Icons.arrow_downward_rounded,
+                        color: AppColors.brutalMint,
+                        iconColor: AppColors.inkBlack,
+                        size: 30,
+                        iconSize: 15,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -553,19 +622,27 @@ class HomeScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Pemasukan',
+                              'PEMASUKAN',
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.lightTextSecondary,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                                color: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.lightTextSecondary,
                               ),
                             ),
                             AnimatedRupiahCounter(
                               amount: data.monthlyIncome,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.income,
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
+                                color: isDark
+                                    ? AppColors.incomeBright
+                                    : AppColors.income,
                               ),
                             ),
                           ],
@@ -576,25 +653,20 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 Container(
                   height: 30,
-                  width: 1,
-                  color: Colors.black12,
+                  width: 1.5,
+                  color: AppColors.borderFor(isDark),
                   margin: const EdgeInsets.symmetric(horizontal: 8),
                 ),
                 // Pengeluaran Bulan Ini
                 Expanded(
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: AppColors.expense.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_upward_rounded,
-                          size: 16,
-                          color: AppColors.expense,
-                        ),
+                      const BrutalIconBox(
+                        icon: Icons.arrow_upward_rounded,
+                        color: AppColors.brutalCoral,
+                        iconColor: Colors.white,
+                        size: 30,
+                        iconSize: 15,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -602,18 +674,24 @@ class HomeScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Pengeluaran',
+                              'PENGELUARAN',
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.lightTextSecondary,
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                                color: isDark
+                                    ? AppColors.darkTextSecondary
+                                    : AppColors.lightTextSecondary,
                               ),
                             ),
                             AnimatedRupiahCounter(
                               amount: data.monthlyExpense,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures()
+                                ],
                                 color: AppColors.expense,
                               ),
                             ),
@@ -631,7 +709,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  // 3. Baris Tombol Aksi Cepat
+  // 3. Baris Tombol Aksi Cepat (Neo-Brutalist Square Cards)
   Widget _buildQuickActionButtons(
     BuildContext context,
     WidgetRef ref,
@@ -641,20 +719,16 @@ class HomeScreen extends ConsumerWidget {
       final goals = ref.watch(savingGoalsStreamProvider).value ?? [];
       final hasGoals = goals.isNotEmpty;
 
-      // Khusus Duit Pencapaian: Setor dan Tambah Target
       return Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _buildActionButton(
             context: context,
             icon: Icons.savings_rounded,
             label: 'Setor',
-            iconColor: hasGoals
+            bgColor: hasGoals
                 ? AppColors.duitPencapaian
                 : AppColors.duitPencapaian.withValues(alpha: 0.35),
-            bgColor: hasGoals
-                ? AppColors.duitPencapaian.withValues(alpha: 0.12)
-                : AppColors.duitPencapaian.withValues(alpha: 0.04),
             onTap: () {
               if (!hasGoals) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -672,24 +746,21 @@ class HomeScreen extends ConsumerWidget {
             context: context,
             icon: Icons.add_circle_outline_rounded,
             label: 'Tambah Target',
-            iconColor: const Color(0xFF00CEC9),
-            bgColor: const Color(0xFF00CEC9).withValues(alpha: 0.12),
+            bgColor: AppColors.brutalCyan,
             onTap: () => context.push('/duit/pencapaian'),
           ),
           _buildActionButton(
             context: context,
             icon: Icons.receipt_long_rounded,
             label: 'Riwayat',
-            iconColor: const Color(0xFF2F80ED),
-            bgColor: const Color(0xFF2F80ED).withValues(alpha: 0.12),
+            bgColor: AppColors.brutalBlue,
             onTap: () => context.go('/riwayat'),
           ),
           _buildActionButton(
             context: context,
             icon: Icons.bar_chart_rounded,
             label: 'Statistik',
-            iconColor: const Color(0xFF9B51E0),
-            bgColor: const Color(0xFF9B51E0).withValues(alpha: 0.12),
+            bgColor: AppColors.primary,
             onTap: () => context.go('/statistik'),
           ),
         ],
@@ -697,38 +768,34 @@ class HomeScreen extends ConsumerWidget {
     }
 
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         _buildActionButton(
           context: context,
           icon: Icons.add_rounded,
           label: 'Pemasukan',
-          iconColor: AppColors.income,
-          bgColor: AppColors.income.withValues(alpha: 0.12),
+          bgColor: AppColors.brutalMint,
           onTap: () => context.push('/tambah-transaksi', extra: 'income'),
         ),
         _buildActionButton(
           context: context,
           icon: Icons.remove_rounded,
           label: 'Pengeluaran',
-          iconColor: AppColors.expense,
-          bgColor: AppColors.expense.withValues(alpha: 0.12),
+          bgColor: AppColors.brutalCoral,
           onTap: () => context.push('/tambah-transaksi', extra: 'expense'),
         ),
         _buildActionButton(
           context: context,
           icon: Icons.receipt_long_rounded,
           label: 'Riwayat',
-          iconColor: const Color(0xFF2F80ED),
-          bgColor: const Color(0xFF2F80ED).withValues(alpha: 0.12),
+          bgColor: AppColors.brutalBlue,
           onTap: () => context.go('/riwayat'),
         ),
         _buildActionButton(
           context: context,
           icon: Icons.bar_chart_rounded,
           label: 'Statistik',
-          iconColor: const Color(0xFF9B51E0),
-          bgColor: const Color(0xFF9B51E0).withValues(alpha: 0.12),
+          bgColor: AppColors.duitPencapaian,
           onTap: () => context.go('/statistik'),
         ),
       ],
@@ -739,34 +806,56 @@ class HomeScreen extends ConsumerWidget {
     required BuildContext context,
     required IconData icon,
     required String label,
-    required Color iconColor,
     required Color bgColor,
     required VoidCallback onTap,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fg = AppColors.contrastText(bgColor);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
-            child: Icon(icon, color: iconColor, size: 26),
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: GestureDetector(
+          onTap: onTap,
+          child: Column(
+            children: [
+              Container(
+                width: 54,
+                height: 50,
+                decoration: BoxDecoration(
+                  color: bgColor,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color:
+                        isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+                    width: 1.6,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.shadowFor(isDark),
+                      offset: const Offset(2.5, 2.5),
+                      blurRadius: 0,
+                    ),
+                  ],
+                ),
+                child: Icon(icon, color: fg, size: 24),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: isDark
+                      ? AppColors.darkTextPrimary
+                      : AppColors.lightTextPrimary,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isDark
-                  ? AppColors.darkTextPrimary
-                  : AppColors.lightTextPrimary,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -783,40 +872,39 @@ class HomeScreen extends ConsumerWidget {
     if (activeDuit.isSemua) {
       return [
         _buildWalletsSection(context, data, userName, 'Duit Saya'),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         _buildExpenseChartSection(context, data, activeDuit),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         _buildRecentTransactionsSection(context, data, categoryMap, activeDuit),
       ];
     } else if (activeDuit.isHarian) {
       return [
         _buildExpenseChartSection(context, data, activeDuit),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         _buildRecentTransactionsSection(context, data, categoryMap, activeDuit),
       ];
     } else if (activeDuit.isSaldo) {
       return [
         _buildWalletsSection(context, data, userName, 'Akun Duit Saldo'),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         _buildRecentTransactionsSection(context, data, categoryMap, activeDuit),
       ];
     } else if (activeDuit.isTabungan) {
       return [
         _buildWalletsSection(context, data, userName, 'Rekening Duit Tabungan'),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         _buildRecentTransactionsSection(context, data, categoryMap, activeDuit),
       ];
     } else {
-      // Duit Pencapaian
       return [
         _buildGoalsSection(context, data),
-        const SizedBox(height: 28),
+        const SizedBox(height: 24),
         _buildRecentTransactionsSection(context, data, categoryMap, activeDuit),
       ];
     }
   }
 
-  // Bagian Daftar Akun / Duit Saya
+  // Bagian Daftar Akun / Duit Saya (Kartu KPI Berwarna seperti Referensi)
   Widget _buildWalletsSection(
     BuildContext context,
     HomeOverviewData data,
@@ -836,37 +924,38 @@ class HomeScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              sectionTitle,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.lightTextPrimary,
+        BrutalSectionHeader(
+          title: sectionTitle,
+          trailing: InkWell(
+            onTap: () => context.go('/dompet'),
+            borderRadius: BorderRadius.circular(6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: NeoBrutal.pillDecoration(
+                context,
+                color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                radius: 6,
+                borderWidth: 1.3,
+                withShadow: false,
               ),
-            ),
-            TextButton(
-              onPressed: () => context.go('/dompet'),
               child: Text(
                 'Lihat semua',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.primaryDark,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color:
+                      isDark ? AppColors.darkTextPrimary : AppColors.inkBlack,
                 ),
               ),
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         SizedBox(
-          height: 110,
+          height: 112,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
             itemCount: data.walletsWithBalance.length,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
@@ -875,25 +964,32 @@ class HomeScreen extends ConsumerWidget {
               final balance = item.balance;
 
               IconData walletIcon = Icons.account_balance_wallet_rounded;
-              Color iconColor = AppColors.primary;
+              Color cardAccent = AppColors.primary;
               if (w.type == 'daily') {
                 walletIcon = Icons.shopping_basket_rounded;
-                iconColor = AppColors.duitHarian;
+                cardAccent = AppColors.duitHarian;
               } else if (w.type == 'saving') {
                 walletIcon = Icons.savings_rounded;
-                iconColor = AppColors.duitTabungan;
+                cardAccent = AppColors.duitTabungan;
               } else {
                 walletIcon = Icons.credit_card_rounded;
-                iconColor = AppColors.duitSaldo;
+                cardAccent = AppColors.duitSaldo;
               }
 
+              final fg = AppColors.contrastText(cardAccent);
               final displayName = (w.type == 'saving' && userName.isNotEmpty)
                   ? 'Tabungan $userName'
                   : w.name;
 
               return AppCard(
-                width: 170,
-                padding: const EdgeInsets.all(14),
+                width: 174,
+                color: cardAccent,
+                border: Border.all(
+                  color:
+                      isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+                  width: 1.6,
+                ),
+                padding: const EdgeInsets.all(13),
                 onTap: () => context.go('/dompet'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -902,25 +998,33 @@ class HomeScreen extends ConsumerWidget {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(6),
+                          width: 28,
+                          height: 28,
                           decoration: BoxDecoration(
-                            color: iconColor.withValues(alpha: 0.12),
-                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: AppColors.inkBlack,
+                              width: 1.2,
+                            ),
                           ),
-                          child: Icon(walletIcon, size: 16, color: iconColor),
+                          child: Icon(
+                            walletIcon,
+                            size: 15,
+                            color: AppColors.inkBlack,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            displayName,
+                            displayName.toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.plusJakartaSans(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.lightTextSecondary,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4,
+                              color: fg.withValues(alpha: 0.85),
                             ),
                           ),
                         ),
@@ -932,11 +1036,10 @@ class HomeScreen extends ConsumerWidget {
                       child: AnimatedRupiahCounter(
                         amount: balance,
                         style: GoogleFonts.plusJakartaSans(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          color: isDark
-                              ? AppColors.darkTextPrimary
-                              : AppColors.lightTextPrimary,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: fg,
                         ),
                       ),
                     ),
@@ -971,33 +1074,32 @@ class HomeScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Target Pencapaian',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.lightTextPrimary,
+        BrutalSectionHeader(
+          title: 'Target Pencapaian',
+          trailing: InkWell(
+            onTap: () => context.push('/duit/pencapaian'),
+            borderRadius: BorderRadius.circular(6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: NeoBrutal.pillDecoration(
+                context,
+                color: AppColors.duitPencapaian,
+                radius: 6,
+                borderWidth: 1.3,
+                withShadow: false,
               ),
-            ),
-            TextButton(
-              onPressed: () => context.push('/duit/pencapaian'),
               child: Text(
                 'Lihat semua',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.duitPencapaian,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
                 ),
               ),
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         ListView.separated(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -1018,51 +1120,54 @@ class HomeScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.duitPencapaian.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          IconHelper.getIconData(g.icon),
-                          color: AppColors.duitPencapaian,
-                          size: 20,
-                        ),
+                      BrutalIconBox(
+                        icon: IconHelper.getIconData(g.icon),
+                        color: AppColors.duitPencapaian,
+                        iconColor: Colors.white,
+                        size: 38,
+                        iconSize: 19,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           g.name,
                           style: GoogleFonts.plusJakartaSans(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: FontWeight.w800,
                             fontSize: 14,
                           ),
                         ),
                       ),
-                      Text(
-                        '$percent%',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 14,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
                           color: AppColors.duitPencapaian,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: isDark
+                                ? AppColors.darkStrongBorder
+                                : AppColors.inkBlack,
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Text(
+                          '$percent%',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 12,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progress,
-                      minHeight: 6,
-                      backgroundColor: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.lightBorder,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        AppColors.duitPencapaian,
-                      ),
-                    ),
+                  BrutalProgressBar(
+                    value: progress,
+                    fillColor: AppColors.duitPencapaian,
+                    height: 10,
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -1084,9 +1189,10 @@ class HomeScreen extends ConsumerWidget {
                             amount: g.currentAmount,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
+                              fontWeight: FontWeight.w700,
                               color: isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.lightTextSecondary,
+                                  ? AppColors.darkTextPrimary
+                                  : AppColors.lightTextPrimary,
                             ),
                           ),
                         ],
@@ -1105,7 +1211,7 @@ class HomeScreen extends ConsumerWidget {
                             amount: g.targetAmount,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ],
@@ -1121,7 +1227,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  // 5. Mini Grafik Garis Pengeluaran 7 Hari Terakhir
+  // 5. Mini Grafik Garis Pengeluaran 7 Hari Terakhir (Terinspirasi Real-Time Activity Referensi)
   Widget _buildExpenseChartSection(
     BuildContext context,
     HomeOverviewData data,
@@ -1145,35 +1251,35 @@ class HomeScreen extends ConsumerWidget {
       spots.add(FlSpot(i.toDouble(), points[i].expenseAmount.toDouble()));
     }
 
-    final lineColor = activeDuit.color;
+    final strokeColor = isDark ? AppColors.primary : AppColors.inkBlack;
+    final fillTint = activeDuit.color;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Pengeluaran 7 Hari Terakhir',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.lightTextPrimary,
+        BrutalSectionHeader(
+          title: 'Pengeluaran 7 Hari Terakhir',
+          trailing: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.expenseLight,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(
+                color: isDark ? AppColors.expense : AppColors.inkBlack,
+                width: 1.2,
               ),
             ),
-            MoneyText(
+            child: MoneyText(
               amount: totalWeekExpense,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
                 color: AppColors.expense,
               ),
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         AppCard(
           padding: const EdgeInsets.only(
             top: 20,
@@ -1187,8 +1293,25 @@ class HomeScreen extends ConsumerWidget {
               LineChartData(
                 minY: 0,
                 maxY: maxY,
-                gridData: const FlGridData(show: false),
-                borderData: FlBorderData(show: false),
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (_) => FlLine(
+                    color: (isDark ? Colors.white : AppColors.inkBlack)
+                        .withValues(alpha: 0.12),
+                    strokeWidth: 1,
+                    dashArray: [4, 4],
+                  ),
+                ),
+                borderData: FlBorderData(
+                  show: true,
+                  border: Border(
+                    bottom: BorderSide(
+                      color: AppColors.borderFor(isDark),
+                      width: 1.3,
+                    ),
+                  ),
+                ),
                 titlesData: FlTitlesData(
                   leftTitles: const AxisTitles(
                     sideTitles: SideTitles(showTitles: false),
@@ -1212,8 +1335,8 @@ class HomeScreen extends ConsumerWidget {
                             child: Text(
                               points[idx].dayName,
                               style: GoogleFonts.plusJakartaSans(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
                                 color: isDark
                                     ? AppColors.darkTextSecondary
                                     : AppColors.lightTextSecondary,
@@ -1229,18 +1352,26 @@ class HomeScreen extends ConsumerWidget {
                 lineBarsData: [
                   LineChartBarData(
                     spots: spots,
-                    isCurved: true,
-                    curveSmoothness: 0.35,
-                    color: lineColor,
-                    barWidth: 3,
+                    isCurved: false,
+                    color: strokeColor,
+                    barWidth: 2.5,
                     isStrokeCapRound: true,
-                    dotData: const FlDotData(show: true),
+                    dotData: FlDotData(
+                      show: true,
+                      getDotPainter: (spot, percent, bar, index) =>
+                          FlDotCirclePainter(
+                        radius: 3.5,
+                        color: fillTint,
+                        strokeWidth: 1.6,
+                        strokeColor: strokeColor,
+                      ),
+                    ),
                     belowBarData: BarAreaData(
                       show: true,
                       gradient: LinearGradient(
                         colors: [
-                          lineColor.withValues(alpha: 0.25),
-                          lineColor.withValues(alpha: 0.0),
+                          fillTint.withValues(alpha: 0.4),
+                          fillTint.withValues(alpha: 0.05),
                         ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
@@ -1273,34 +1404,37 @@ class HomeScreen extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              title,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.lightTextPrimary,
-              ),
-            ),
-            if (transactions.isNotEmpty)
-              TextButton(
-                onPressed: () => context.go('/riwayat'),
-                child: Text(
-                  'Lihat semua',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: activeDuit.color,
+        BrutalSectionHeader(
+          title: title,
+          trailing: transactions.isNotEmpty
+              ? InkWell(
+                  onTap: () => context.go('/riwayat'),
+                  borderRadius: BorderRadius.circular(6),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: NeoBrutal.pillDecoration(
+                      context,
+                      color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                      radius: 6,
+                      borderWidth: 1.3,
+                      withShadow: false,
+                    ),
+                    child: Text(
+                      'Lihat semua',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.inkBlack,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-          ],
+                )
+              : null,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         if (transactions.isEmpty)
           EmptyState(
             title: 'Belum Ada Transaksi',
@@ -1315,11 +1449,10 @@ class HomeScreen extends ConsumerWidget {
             ),
           )
         else
-          ListView.separated(
+          ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: transactions.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final item = transactions[index];
               final category = categoryMap[item.categoryId];

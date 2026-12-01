@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
 import '../utils/formatters.dart';
+import 'neo_brutal.dart';
 
 enum HistoryFilter { daily, weekly, monthly, all }
 
@@ -50,7 +51,6 @@ class PeriodNavigator extends StatelessWidget {
       final sunday = monday.add(const Duration(days: 6));
       return '${monday.day} ${_namaBulanSingkat(monday.month)} - ${sunday.day} ${_namaBulanSingkat(sunday.month)} ${sunday.year}';
     } else {
-      // Monthly
       return '${_namaBulan(d.month)} ${d.year}';
     }
   }
@@ -104,21 +104,26 @@ class PeriodNavigator extends StatelessWidget {
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkCard : const Color(0xFFF2ECE1),
-            borderRadius: BorderRadius.circular(14),
+          decoration: NeoBrutal.pillDecoration(
+            context,
+            color: isDark ? AppColors.darkCard : AppColors.primary,
+            shadowOffset: const Offset(2, 2),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.all_inclusive_rounded, size: 18, color: AppColors.primary),
+              Icon(
+                Icons.all_inclusive_rounded,
+                size: 18,
+                color: isDark ? AppColors.primary : AppColors.inkBlack,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Menampilkan Seluruh Riwayat',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? AppColors.darkTextPrimary : AppColors.inkBlack,
                 ),
               ),
             ],
@@ -136,10 +141,11 @@ class PeriodNavigator extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : const Color(0xFFF2ECE1),
-              borderRadius: BorderRadius.circular(14),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            decoration: NeoBrutal.pillDecoration(
+              context,
+              color: isDark ? AppColors.darkCard : AppColors.lightCard,
+              shadowOffset: const Offset(2, 2),
             ),
             child: Row(
               children: [
@@ -152,9 +158,12 @@ class PeriodNavigator extends StatelessWidget {
                 Expanded(
                   child: InkWell(
                     onTap: onTapPeriod,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(6),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 6.0,
+                        horizontal: 4.0,
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -166,7 +175,7 @@ class PeriodNavigator extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 color: isDark
                                     ? AppColors.darkTextPrimary
                                     : AppColors.lightTextPrimary,
@@ -177,7 +186,9 @@ class PeriodNavigator extends StatelessWidget {
                           Icon(
                             Icons.arrow_drop_down_rounded,
                             size: 20,
-                            color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.inkBlack,
                           ),
                         ],
                       ),
@@ -199,13 +210,24 @@ class PeriodNavigator extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: InkWell(
                 onTap: onResetToCurrent,
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                borderRadius: BorderRadius.circular(6),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: NeoBrutal.pillDecoration(
+                    context,
+                    color: AppColors.primary,
+                    radius: 6,
+                    borderWidth: 1.2,
+                    withShadow: false,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.replay_rounded, size: 14, color: AppColors.primary),
+                      const Icon(
+                        Icons.replay_rounded,
+                        size: 13,
+                        color: AppColors.inkBlack,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         filter == HistoryFilter.daily
@@ -215,8 +237,8 @@ class PeriodNavigator extends StatelessWidget {
                                 : 'Kembali ke Bulan Ini'),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.inkBlack,
                         ),
                       ),
                     ],
@@ -230,4 +252,3 @@ class PeriodNavigator extends StatelessWidget {
     );
   }
 }
-

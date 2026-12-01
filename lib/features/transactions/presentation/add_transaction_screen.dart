@@ -413,68 +413,52 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     final walletsAsync = ref.watch(walletsStreamProvider);
     final goalsAsync = ref.watch(savingGoalsStreamProvider);
 
-    return Scaffold(
+    return DotGridBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           widget.transactionToEdit == null
               ? 'Tambah Transaksi'
               : 'Edit Transaksi',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
         ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+          padding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // 1. Pemilih Jenis Duit (Chip/Segmented di bagian paling atas)
-              Text(
-                'Pilih Duit',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
-                ),
-              ),
+              const BrutalSectionHeader(title: 'Pilih Duit'),
               const SizedBox(height: 8),
               _buildLedgerSelector(isDark),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // 2. Segmented Tipe: Pengeluaran / Pemasukan (hanya untuk daily, balance, saving)
               if (_ledger != 'goal') ...[
                 _buildTypeSelector(isDark, isExpense),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
               ],
 
-              // 3. Input Nominal Besar
-              Text(
-                _ledger == 'goal' ? 'Nominal Setoran' : 'Nominal Transaksi',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary,
-                ),
+              // 3. Input Nominal Besar Neo-Brutalisme
+              BrutalSectionHeader(
+                title: _ledger == 'goal'
+                    ? 'Nominal Setoran'
+                    : 'Nominal Transaksi',
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 8,
+                  vertical: 10,
                 ),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkCard : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark
-                        ? AppColors.darkBorder
-                        : AppColors.lightBorder,
-                  ),
+                decoration: NeoBrutal.cardDecoration(
+                  context,
+                  borderWidth: 2.0,
+                  shadowOffset: const Offset(3, 3),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -483,9 +467,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                       'Rp ',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 28,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w900,
                         color: _ledger == 'goal'
-                            ? const Color(0xFFF59E0B)
+                            ? AppColors.duitPencapaian
                             : activeTypeColor,
                       ),
                     ),
@@ -496,7 +480,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         inputFormatters: [CurrencyInputFormatter()],
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 28,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w900,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                           color: isDark
                               ? AppColors.darkTextPrimary
                               : AppColors.lightTextPrimary,
@@ -509,7 +494,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                             color: (isDark
                                     ? AppColors.darkTextSecondary
                                     : AppColors.lightTextSecondary)
-                                .withOpacity(0.4),
+                                .withValues(alpha: 0.4),
                           ),
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
@@ -529,72 +514,58 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   _errorMessage!,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.expense,
                   ),
                 ),
               ],
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
 
               // 4. Kategori ATAU Pilihan Target Impian
               if (_ledger == 'goal') ...[
-                // Pencapaian: tidak memakai kategori; memakai target
                 _buildGoalSelector(goalsAsync, isDark),
               ] else ...[
-                // Harian / Saldo / Tabungan: Menampilkan kategori relevan
                 _buildCategorySelector(categoriesAsync, isDark),
               ],
 
               if (_ledger == 'goal') ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
                 _buildWalletSelector(walletsAsync, isDark),
               ],
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // 6. Pemilih Tanggal
-              Text(
-                'Tanggal',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.lightTextPrimary,
-                ),
-              ),
+              const BrutalSectionHeader(title: 'Tanggal'),
               const SizedBox(height: 8),
               InkWell(
                 onTap: _pickDate,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(10),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
+                    horizontal: 14,
+                    vertical: 13,
                   ),
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkCard : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark
-                          ? AppColors.darkBorder
-                          : AppColors.lightBorder,
-                    ),
+                  decoration: NeoBrutal.pillDecoration(
+                    context,
+                    shadowOffset: const Offset(2.5, 2.5),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.calendar_today_rounded,
-                        size: 20,
+                      const BrutalIconBox(
+                        icon: Icons.calendar_today_rounded,
                         color: AppColors.primary,
+                        iconColor: AppColors.inkBlack,
+                        size: 32,
+                        iconSize: 16,
                       ),
                       const SizedBox(width: 12),
                       Text(
                         formatTanggal(_selectedDate),
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                           color: isDark
                               ? AppColors.darkTextPrimary
                               : AppColors.lightTextPrimary,
@@ -607,19 +578,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 ),
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 18),
 
               // 7. Kolom Catatan
-              Text(
-                'Catatan (Opsional)',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: isDark
-                      ? AppColors.darkTextPrimary
-                      : AppColors.lightTextPrimary,
-                ),
-              ),
+              const BrutalSectionHeader(title: 'Catatan (Opsional)'),
               const SizedBox(height: 8),
               TextField(
                 controller: _noteController,
@@ -636,7 +598,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 28),
 
               // 8. Tombol Simpan
               PrimaryButton(
@@ -652,14 +614,19 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
-  // Pemilih Jenis Catatan (Chip/Segmented)
+  // Pemilih Jenis Catatan (Segmented Neo-Brutalisme)
   Widget _buildLedgerSelector(bool isDark) {
     final ledgers = [
       {'id': 'daily', 'label': 'Harian', 'icon': Icons.today_rounded},
-      {'id': 'balance', 'label': 'Saldo', 'icon': Icons.account_balance_rounded},
+      {
+        'id': 'balance',
+        'label': 'Saldo',
+        'icon': Icons.account_balance_rounded
+      },
       {'id': 'saving', 'label': 'Tabungan', 'icon': Icons.savings_rounded},
       {
         'id': 'goal',
@@ -668,11 +635,15 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       },
     ];
 
+    final activeBg = isDark ? AppColors.primary : AppColors.inkBlack;
+    final activeFg = isDark ? AppColors.inkBlack : Colors.white;
+
     return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : const Color(0xFFF2ECE1),
-        borderRadius: BorderRadius.circular(16),
+      padding: const EdgeInsets.all(3),
+      decoration: NeoBrutal.pillDecoration(
+        context,
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        shadowOffset: const Offset(2, 2),
       ),
       child: Row(
         children: ledgers.map((l) {
@@ -689,7 +660,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     _errorMessage = null;
 
                     if (_ledger == 'saving') {
-                      _type = 'income'; // default setoran
+                      _type = 'income';
                     } else if (_ledger == 'goal') {
                       _type = 'income';
                     } else {
@@ -702,38 +673,39 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 }
               },
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.primary
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
+                  color: isSelected ? activeBg : Colors.transparent,
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       l['icon'] as IconData,
-                      size: 16,
+                      size: 14,
                       color: isSelected
-                          ? AppColors.darkAccent
+                          ? activeFg
                           : (isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.lightTextSecondary),
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      l['label'] as String,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w600,
-                        color: isSelected
-                            ? AppColors.darkAccent
-                            : (isDark
-                                ? AppColors.darkTextSecondary
-                                : AppColors.lightTextSecondary),
+                    const SizedBox(width: 3),
+                    Flexible(
+                      child: Text(
+                        l['label'] as String,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: isSelected
+                              ? activeFg
+                              : (isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.lightTextSecondary),
+                        ),
                       ),
                     ),
                   ],
@@ -746,16 +718,17 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     );
   }
 
-  // Pemilih Tipe Pengeluaran / Pemasukan
+  // Pemilih Tipe Pengeluaran / Pemasukan (Neo-Brutalisme)
   Widget _buildTypeSelector(bool isDark, bool isExpense) {
     final expenseLabel = _ledger == 'saving' ? 'Penarikan' : 'Pengeluaran';
     final incomeLabel = _ledger == 'saving' ? 'Setoran' : 'Pemasukan';
 
     return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCard : const Color(0xFFF2ECE1),
-        borderRadius: BorderRadius.circular(999),
+      padding: const EdgeInsets.all(3),
+      decoration: NeoBrutal.pillDecoration(
+        context,
+        color: isDark ? AppColors.darkCard : AppColors.lightCard,
+        shadowOffset: const Offset(2, 2),
       ),
       child: Row(
         children: [
@@ -770,19 +743,26 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 }
               },
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(vertical: 11),
                 decoration: BoxDecoration(
-                  color:
-                      isExpense ? AppColors.expense : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
+                  color: isExpense ? AppColors.brutalCoral : Colors.transparent,
+                  borderRadius: BorderRadius.circular(6),
+                  border: isExpense
+                      ? Border.all(
+                          color: isDark
+                              ? AppColors.darkStrongBorder
+                              : AppColors.inkBlack,
+                          width: 1.3,
+                        )
+                      : null,
                 ),
                 child: Center(
                   child: Text(
                     expenseLabel,
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
                       color: isExpense
                           ? Colors.white
                           : (isDark
@@ -805,21 +785,28 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                 }
               },
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(vertical: 11),
                 decoration: BoxDecoration(
-                  color:
-                      !isExpense ? AppColors.income : Colors.transparent,
-                  borderRadius: BorderRadius.circular(999),
+                  color: !isExpense ? AppColors.brutalMint : Colors.transparent,
+                  borderRadius: BorderRadius.circular(6),
+                  border: !isExpense
+                      ? Border.all(
+                          color: isDark
+                              ? AppColors.darkStrongBorder
+                              : AppColors.inkBlack,
+                          width: 1.3,
+                        )
+                      : null,
                 ),
                 child: Center(
                   child: Text(
                     incomeLabel,
                     style: GoogleFonts.plusJakartaSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
                       color: !isExpense
-                          ? Colors.white
+                          ? AppColors.inkBlack
                           : (isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.lightTextSecondary),
@@ -834,7 +821,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     );
   }
 
-  // Pemilih Kategori (Grid Ikon Bulat)
+  // Pemilih Kategori (Grid Kotak-Membulat Neo-Brutalisme dengan Warna Asli Cerah)
   Widget _buildCategorySelector(
     AsyncValue<List<CategoryItem>> categoriesAsync,
     bool isDark,
@@ -842,30 +829,17 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              'Pilih Kategori',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: isDark
-                    ? AppColors.darkTextPrimary
-                    : AppColors.lightTextPrimary,
-              ),
-            ),
-            TextButton.icon(
-              onPressed: () => _showAddCustomCategoryDialog(),
-              icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('+ Lainnya'),
-            ),
-          ],
+        BrutalSectionHeader(
+          title: 'Pilih Kategori',
+          trailing: TextButton.icon(
+            onPressed: () => _showAddCustomCategoryDialog(),
+            icon: const Icon(Icons.add_rounded, size: 16),
+            label: const Text('+ Lainnya'),
+          ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         categoriesAsync.when(
           data: (categories) {
-            // Filter kategori yang sesuai dengan ledger dan type
             final filtered = categories
                 .where((c) => c.ledger == _ledger && c.type == _type)
                 .toList();
@@ -880,7 +854,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               );
             }
 
-            // Default pilih kategori pertama jika belum ada yang terpilih
             if (_selectedCategoryId == null && filtered.isNotEmpty) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted && _selectedCategoryId == null) {
@@ -895,11 +868,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: filtered.length,
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4,
                 crossAxisSpacing: 12,
-                mainAxisSpacing: 16,
+                mainAxisSpacing: 14,
                 childAspectRatio: 0.85,
               ),
               itemBuilder: (context, index) {
@@ -930,36 +902,40 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        width: 56,
-                        height: 56,
+                        duration: const Duration(milliseconds: 160),
+                        width: 54,
+                        height: 54,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+                          borderRadius: BorderRadius.circular(10),
                           color: isSelected
                               ? catColor
-                              : catColor.withOpacity(isDark ? 0.22 : 0.14),
+                              : catColor.withValues(alpha: isDark ? 0.24 : 0.16),
                           border: Border.all(
                             color: isSelected
                                 ? (isDark
-                                    ? Colors.white
-                                    : AppColors.darkAccent)
-                                : catColor.withOpacity(isDark ? 0.35 : 0.22),
-                            width: isSelected ? 2.5 : 1.2,
+                                    ? AppColors.darkStrongBorder
+                                    : AppColors.inkBlack)
+                                : (isDark
+                                    ? catColor.withValues(alpha: 0.6)
+                                    : AppColors.inkBlack),
+                            width: isSelected ? 2.0 : 1.3,
                           ),
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: catColor.withOpacity(0.45),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 3),
+                                    color: AppColors.shadowFor(isDark),
+                                    blurRadius: 0,
+                                    offset: const Offset(2.5, 2.5),
                                   ),
                                 ]
                               : null,
                         ),
                         child: Icon(
                           IconHelper.getIconData(cat.icon),
-                          color: isSelected ? Colors.white : catColor,
-                          size: 26,
+                          color: isSelected
+                              ? AppColors.contrastText(catColor)
+                              : catColor,
+                          size: 24,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -970,9 +946,8 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
-                          fontWeight: isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w500,
+                          fontWeight:
+                              isSelected ? FontWeight.w800 : FontWeight.w600,
                           color: isDark
                               ? AppColors.darkTextPrimary
                               : AppColors.lightTextPrimary,

@@ -74,7 +74,9 @@ class _OnboardingGuideScreenState extends State<OnboardingGuideScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isLastPage = _currentPage == _pages.length - 1;
 
-    return Scaffold(
+    return DotGridBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Column(
           children: [
@@ -91,10 +93,10 @@ class _OnboardingGuideScreenState extends State<OnboardingGuideScreen> {
                         'Lewati',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
+                              ? AppColors.darkTextPrimary
+                              : AppColors.inkBlack,
                         ),
                       ),
                     )
@@ -120,30 +122,20 @@ class _OnboardingGuideScreenState extends State<OnboardingGuideScreen> {
                   final icon = page['icon'] as IconData;
 
                   return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 28.0),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Ilustrasi Ikon Besar
-                        Container(
-                          width: 140,
-                          height: 140,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: color.withValues(alpha: 0.15),
-                            boxShadow: [
-                              BoxShadow(
-                                color: color.withValues(alpha: 0.2),
-                                blurRadius: 24,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Icon(icon, size: 72, color: color),
-                          ),
+                        // Ilustrasi Ikon Besar Neo-Brutalisme
+                        BrutalIconBox(
+                          icon: icon,
+                          color: color,
+                          iconColor: AppColors.contrastText(color),
+                          size: 126,
+                          iconSize: 64,
+                          withShadow: true,
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 36),
 
                         // Judul Slide
                         Text(
@@ -151,14 +143,14 @@ class _OnboardingGuideScreenState extends State<OnboardingGuideScreen> {
                           textAlign: TextAlign.center,
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 24,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w900,
                             color: isDark
                                 ? AppColors.darkTextPrimary
                                 : AppColors.lightTextPrimary,
                             letterSpacing: -0.5,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         // Deskripsi
                         Text(
@@ -180,29 +172,31 @@ class _OnboardingGuideScreenState extends State<OnboardingGuideScreen> {
               ),
             ),
 
-            // Indikator Titik
+            // Indikator Titik Neo-Brutalisme
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(_pages.length, (index) {
                 final isSelected = index == _currentPage;
                 return AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
+                  duration: const Duration(milliseconds: 220),
                   margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: isSelected ? 24 : 8,
-                  height: 8,
+                  width: isSelected ? 26 : 9,
+                  height: 9,
                   decoration: BoxDecoration(
                     color: isSelected
                         ? AppColors.primary
-                        : (isDark
-                            ? AppColors.darkBorder
-                            : AppColors.lightBorder),
+                        : (isDark ? AppColors.darkCard : Colors.white),
                     borderRadius: BorderRadius.circular(4),
+                    border: Border.all(
+                      color: AppColors.borderFor(isDark),
+                      width: 1.3,
+                    ),
                   ),
                 );
               }),
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 28),
 
             // Tombol Bawah (Mulai di halaman terakhir, atau Lanjut)
             Padding(
@@ -215,6 +209,7 @@ class _OnboardingGuideScreenState extends State<OnboardingGuideScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

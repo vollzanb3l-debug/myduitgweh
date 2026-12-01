@@ -10,4 +10,4 @@ export 'app_async_builder.dart';
 export 'money_text.dart';
 export 'period_navigator.dart';
 export 'transaction_list_item.dart';
-
+export 'neo_brutal.dart';

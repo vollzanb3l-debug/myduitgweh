@@ -69,3 +69,4 @@ Dokumen ini berisi panduan 12 langkah uji cepat (smoke test ~5 menit) sebelum ri
 - [ ] Di tab **Pengaturan**, pilih **Cadangkan Data** -> simpan berkas JSON cadangan.
 - [ ] Tambahkan transaksi baru sembarang, lalu lakukan **Pulihkan Data** dari berkas cadangan tadi.
 - [ ] Pastikan data kembali persis ke kondisi saat dicadangkan tanpa ada kategori yang tertukar atau data yang hilang.
+

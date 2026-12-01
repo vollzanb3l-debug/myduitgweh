@@ -458,7 +458,9 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
 
     return PopScope(
       canPop: false, // Jangan biarkan tombol back menutup layar kunci
-      child: Scaffold(
+      child: DotGridBackground(
+        child: Scaffold(
+        backgroundColor: Colors.transparent,
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -471,19 +473,14 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                       children: [
                         const SizedBox(height: 24),
 
-                        // Ikon Gembok Kunci
-                        Container(
-                          width: 68,
-                          height: 68,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: AppColors.primary.withValues(alpha: 0.15),
-                          ),
-                          child: const Icon(
-                            Icons.lock_rounded,
-                            size: 34,
-                            color: AppColors.primary,
-                          ),
+                        // Ikon Gembok Kunci Neo-Brutalisme
+                        const BrutalIconBox(
+                          icon: Icons.lock_rounded,
+                          color: AppColors.primary,
+                          iconColor: AppColors.inkBlack,
+                          size: 66,
+                          iconSize: 32,
+                          withShadow: true,
                         ),
                         const SizedBox(height: 16),
 
@@ -492,7 +489,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                           userName.isNotEmpty ? 'Halo, $userName!' : 'MyDuitGweh Terkunci',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 22,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w900,
                             color: isDark
                                 ? AppColors.darkTextPrimary
                                 : AppColors.lightTextPrimary,
@@ -510,27 +507,34 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                         ),
                         const SizedBox(height: 24),
 
-                        // 4 Indikator Bulatan PIN
+                        // 4 Indikator Kotak PIN Neo-Brutalisme
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: List.generate(4, (index) {
                             final isFilled = index < _enteredPin.length;
                             return AnimatedContainer(
                               duration: const Duration(milliseconds: 150),
-                              margin: const EdgeInsets.symmetric(horizontal: 10),
-                              width: 18,
-                              height: 18,
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                              width: 22,
+                              height: 22,
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isFilled ? AppColors.primary : Colors.transparent,
+                                borderRadius: BorderRadius.circular(5),
+                                color: isFilled
+                                    ? AppColors.primary
+                                    : (isDark ? AppColors.darkCard : Colors.white),
                                 border: Border.all(
-                                  color: isFilled
-                                      ? AppColors.primary
-                                      : (isDark
-                                          ? AppColors.darkBorder
-                                          : AppColors.lightBorder),
-                                  width: 2.5,
+                                  color: AppColors.borderFor(isDark),
+                                  width: 1.8,
                                 ),
+                                boxShadow: isFilled
+                                    ? [
+                                        BoxShadow(
+                                          color: AppColors.shadowFor(isDark),
+                                          offset: const Offset(2, 2),
+                                          blurRadius: 0,
+                                        ),
+                                      ]
+                                    : null,
                               ),
                             );
                           }),
@@ -546,7 +550,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                               style: GoogleFonts.plusJakartaSans(
                                 color: AppColors.expense,
                                 fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -570,7 +574,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                             'Lupa PIN?',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w800,
                               color: AppColors.expense,
                             ),
                           ),
@@ -584,6 +588,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
             },
           ),
         ),
+      ),
       ),
     );
   }

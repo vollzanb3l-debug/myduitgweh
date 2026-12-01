@@ -63,16 +63,18 @@ test/
 ---
 
 ## GAYA VISUAL
-Terinspirasi dari nuansa platform donasi kreator Indonesia yang hangat, ramah, dan santai (tanpa meniru logo/nama/aset pihak mana pun):
-- **Warna Utama**: Kuning-oranye hangat (`#F9A826`)
-- **Aksen Gelap**: Gelap pekat (`#2B2B2B`)
-- **Latar Terang**: Krem terang (`#FFF8EC`)
-- **Kartu**: Putih bersih (`#FFFFFF`) dengan sudut membulat 16–20px dan bayangan sangat tipis (subtle soft shadow)
-- **Tombol Utama**: Besar, berbentuk pill (`BorderRadius.circular(999)` / capsule), teks tebal
-- **Font**: Plus Jakarta Sans (`google_fonts`), judul tebal, bersahabat dan santai
+Mengusung art style **Neo-Brutalisme / Crisp Paper-Grid Dashboard** yang tegas, rapi, cerah, dan berkarakter:
+- **Warna Utama**: Kuning cerah (`#FACC15`) dengan teks kontras hitam pekat (`#141414`)
+- **Palet Aksen**: Hijau Mint (`#34D399`), Biru Elektrik (`#4D96FF`), Ungu Cerah (`#A855F7`), Cyan Segar (`#4CE0D2`), dan Merah Koral (`#FF6B6B`)
+- **Aksen Tinta Gelap**: Hitam pekat (`#141414`) untuk border solid (`1.6–2.0px`) dan bayangan keras (*hard offset shadow* tanpa blur)
+- **Latar Terang**: Kertas krem terang (`#FAF8F2`) berpola *dot-grid* halus
+- **Latar Gelap**: Karbon gelap (`#131317`) berpola *dot-grid* halus
+- **Kartu**: Putih bersih (`#FFFFFF`) / gelap (`#1D1D24`) dengan sudut tajam rapi (`10px`), border solid, dan hard offset shadow
+- **Tombol Utama**: Persegi membulat tegas (`10px`), border solid, hard shadow, teks tebal kontras tinggi
+- **Font**: Plus Jakarta Sans (`google_fonts`), judul tebal dengan angka tabular rapi
 - **Format Mata Uang**: Selalu format rupiah standar Indonesia: `Rp 1.500.000`
-- **Indikator Keuangan**: Pemasukan berwarna hijau, pengeluaran berwarna merah lembut
-- **Mode Tema**: Mendukung tema terang (Light) dan gelap (Dark)
+- **Indikator Keuangan**: Pemasukan berwarna hijau tegas, pengeluaran berwarna merah koral
+- **Mode Tema**: Mendukung tema terang (Light) dan gelap (Dark) Neo-Brutalisme
 
 ---
 

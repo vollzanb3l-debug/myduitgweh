@@ -24,16 +24,19 @@ class WalletsScreen extends ConsumerWidget {
     final goalsAsync = ref.watch(savingGoalsStreamProvider);
 
     final dailyTxAsync = ref.watch(transactionsByLedgerStreamProvider('daily'));
-    final balanceTxAsync = ref.watch(transactionsByLedgerStreamProvider('balance'));
-    final savingTxAsync = ref.watch(transactionsByLedgerStreamProvider('saving'));
+    final balanceTxAsync =
+        ref.watch(transactionsByLedgerStreamProvider('balance'));
+    final savingTxAsync =
+        ref.watch(transactionsByLedgerStreamProvider('saving'));
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           AppLabels.tabDuit,
           style: GoogleFonts.plusJakartaSans(
             fontWeight: FontWeight.w800,
-            fontSize: 20,
+            fontSize: 19,
           ),
         ),
         centerTitle: false,
@@ -49,19 +52,15 @@ class WalletsScreen extends ConsumerWidget {
           ref.invalidate(transactionsByLedgerStreamProvider('saving'));
         },
         child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
           children: [
-            Text(
-              'Pilih jenis duit untuk melihat rincian transaksi dan mengatur saldo.',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 13,
-                color: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.lightTextSecondary,
-              ),
+            const BrutalSectionHeader(
+              title: 'Daftar Kategori Duit',
+              subtitle:
+                  'Pilih jenis duit untuk melihat rincian transaksi dan mengatur saldo.',
             ),
             const SizedBox(height: 16),
 
@@ -88,6 +87,7 @@ class WalletsScreen extends ConsumerWidget {
                         'Saldo Duit Utama',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
+                          fontWeight: FontWeight.w600,
                           color: isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.lightTextSecondary,
@@ -99,8 +99,9 @@ class WalletsScreen extends ConsumerWidget {
                           duit: 'utama',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : AppColors.darkAccent,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: isDark ? Colors.white : AppColors.inkBlack,
                           ),
                         ),
                         loading: () => const Text('Memuat saldo...'),
@@ -108,7 +109,7 @@ class WalletsScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 5),
                   dailyTxAsync.when(
                     data: (txs) => Align(
                       alignment: Alignment.centerLeft,
@@ -116,6 +117,7 @@ class WalletsScreen extends ConsumerWidget {
                         '${txs.length} transaksi tercatat',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
+                          fontWeight: FontWeight.w600,
                           color: isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.lightTextSecondary,
@@ -153,6 +155,7 @@ class WalletsScreen extends ConsumerWidget {
                         'Total Duit Saldo',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
+                          fontWeight: FontWeight.w600,
                           color: isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.lightTextSecondary,
@@ -164,8 +167,9 @@ class WalletsScreen extends ConsumerWidget {
                           duit: 'saldo',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : AppColors.darkAccent,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: isDark ? Colors.white : AppColors.inkBlack,
                           ),
                         ),
                         loading: () => const Text('Memuat...'),
@@ -173,7 +177,7 @@ class WalletsScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 5),
                   balanceTxAsync.when(
                     data: (txs) => Align(
                       alignment: Alignment.centerLeft,
@@ -181,6 +185,7 @@ class WalletsScreen extends ConsumerWidget {
                         '${txs.length} transaksi tercatat',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
+                          fontWeight: FontWeight.w600,
                           color: isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.lightTextSecondary,
@@ -218,6 +223,7 @@ class WalletsScreen extends ConsumerWidget {
                         'Total Tabungan',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 12,
+                          fontWeight: FontWeight.w600,
                           color: isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.lightTextSecondary,
@@ -229,8 +235,11 @@ class WalletsScreen extends ConsumerWidget {
                           duit: 'tabungan',
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.duitTabungan,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                            color: isDark
+                                ? AppColors.incomeBright
+                                : AppColors.income,
                           ),
                         ),
                         loading: () => const Text('Memuat saldo...'),
@@ -238,7 +247,7 @@ class WalletsScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 5),
                   savingTxAsync.when(
                     data: (txs) => Align(
                       alignment: Alignment.centerLeft,
@@ -246,6 +255,7 @@ class WalletsScreen extends ConsumerWidget {
                         '${txs.length} transaksi tercatat',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
+                          fontWeight: FontWeight.w600,
                           color: isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.lightTextSecondary,
@@ -271,7 +281,9 @@ class WalletsScreen extends ConsumerWidget {
               icon: Icons.stars_rounded,
               accentColor: AppColors.duitPencapaian,
               onTap: () {
-                ref.read(activeDuitProvider.notifier).select(DuitType.pencapaian);
+                ref
+                    .read(activeDuitProvider.notifier)
+                    .select(DuitType.pencapaian);
                 context.push('/duit/pencapaian');
               },
               summaryContent: goalsAsync.when(
@@ -293,6 +305,7 @@ class WalletsScreen extends ConsumerWidget {
                             '${goals.length} Target Impian',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
+                              fontWeight: FontWeight.w600,
                               color: isDark
                                   ? AppColors.darkTextSecondary
                                   : AppColors.lightTextSecondary,
@@ -306,15 +319,15 @@ class WalletsScreen extends ConsumerWidget {
                                 duit: 'pencapaian',
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 14,
-                                  fontWeight: FontWeight.w700,
+                                  fontWeight: FontWeight.w800,
                                   color: AppColors.duitPencapaian,
                                 ),
                               ),
                               Text(
                                 ' (${(progress * 100).toInt()}%)',
                                 style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800,
                                   color: AppColors.duitPencapaian,
                                 ),
                               ),
@@ -323,18 +336,10 @@ class WalletsScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 6,
-                          backgroundColor: isDark
-                              ? AppColors.darkBorder
-                              : AppColors.lightBorder,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            AppColors.duitPencapaian,
-                          ),
-                        ),
+                      BrutalProgressBar(
+                        value: progress,
+                        fillColor: AppColors.duitPencapaian,
+                        height: 9,
                       ),
                     ],
                   );
@@ -363,151 +368,138 @@ class WalletsScreen extends ConsumerWidget {
     required Widget summaryContent,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final badgeFg = AppColors.contrastText(accentColor);
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: isActive
-            ? Border.all(color: accentColor, width: 2.2)
-            : Border.all(
-                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                width: 1,
-              ),
-        boxShadow: isActive
-            ? [
-                BoxShadow(
-                  color: accentColor.withValues(alpha: 0.18),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      shadowOffset: isActive ? const Offset(4, 4) : const Offset(3, 3),
+      border: Border.all(
+        color: isActive
+            ? (isDark ? accentColor : AppColors.inkBlack)
+            : AppColors.borderFor(isDark),
+        width: isActive ? 2.2 : 1.6,
       ),
-      child: AppCard(
-        onTap: onTap,
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(icon, color: accentColor, size: 26),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              title,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          if (isActive) ...[
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: accentColor.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: accentColor.withValues(alpha: 0.4),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.check_circle_rounded,
-                                    size: 13,
-                                    color: accentColor,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'Aktif',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: accentColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                          ],
-                          IconButton(
-                            icon: Icon(
-                              ref.watch(isDuitHiddenProvider(normalizeDuitKey(thisDuit)))
-                                  ? Icons.visibility_off_rounded
-                                  : Icons.visibility_rounded,
-                              size: 19,
-                              color: isDark
-                                  ? AppColors.darkTextSecondary
-                                  : AppColors.lightTextSecondary,
-                            ),
-                            tooltip: ref.watch(isDuitHiddenProvider(normalizeDuitKey(thisDuit)))
-                                ? 'Tampilkan Saldo'
-                                : 'Sembunyikan Saldo',
-                            padding: const EdgeInsets.all(4),
-                            constraints: const BoxConstraints(),
-                            onPressed: () {
-                              ref
-                                  .read(duitHideBalanceProvider.notifier)
-                                  .toggle(normalizeDuitKey(thisDuit));
-                            },
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: isDark
-                              ? AppColors.darkTextSecondary
-                              : AppColors.lightTextSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.lightTextSecondary,
-                  size: 24,
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.darkBackground
-                    : AppColors.lightBackground,
-                borderRadius: BorderRadius.circular(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              BrutalIconBox(
+                icon: icon,
+                color: accentColor,
+                iconColor: badgeFg,
+                size: 46,
+                iconSize: 23,
+                withShadow: true,
               ),
-              child: summaryContent,
-            ),
-          ],
-        ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (isActive) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: accentColor,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: isDark
+                                    ? AppColors.darkStrongBorder
+                                    : AppColors.inkBlack,
+                                width: 1.2,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 12,
+                                  color: badgeFg,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  'AKTIF',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: badgeFg,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        IconButton(
+                          icon: Icon(
+                            ref.watch(
+                                    isDuitHiddenProvider(normalizeDuitKey(thisDuit)))
+                                ? Icons.visibility_off_rounded
+                                : Icons.visibility_rounded,
+                            size: 19,
+                            color: isDark
+                                ? AppColors.darkTextSecondary
+                                : AppColors.lightTextSecondary,
+                          ),
+                          tooltip: ref.watch(isDuitHiddenProvider(
+                                  normalizeDuitKey(thisDuit)))
+                              ? 'Tampilkan Saldo'
+                              : 'Sembunyikan Saldo',
+                          padding: const EdgeInsets.all(4),
+                          constraints: const BoxConstraints(),
+                          onPressed: () {
+                            ref
+                                .read(duitHideBalanceProvider.notifier)
+                                .toggle(normalizeDuitKey(thisDuit));
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        color: isDark
+                            ? AppColors.darkTextSecondary
+                            : AppColors.lightTextSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.inkBlack,
+                size: 22,
+              ),
+            ],
+          ),
+          const SizedBox(height: 13),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: NeoBrutal.insetDecoration(context),
+            child: summaryContent,
+          ),
+        ],
       ),
     );
   }

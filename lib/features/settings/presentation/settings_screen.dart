@@ -554,11 +554,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final userName = ref.watch(userNameProvider);
     final isPinEnabled = ref.watch(isPinEnabledProvider);
 
-    return Scaffold(
+    return DotGridBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           'Pengaturan',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
         ),
       ),
       body: ListView(
@@ -576,8 +578,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.primary,
+                    border: Border.all(
+                      color: isDark
+                          ? AppColors.darkStrongBorder
+                          : AppColors.inkBlack,
+                      width: 1.6,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.shadowFor(isDark),
+                        offset: const Offset(2, 2),
+                        blurRadius: 0,
+                      ),
+                    ],
                   ),
                   alignment: Alignment.center,
                   child: userName.isNotEmpty
@@ -585,13 +600,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           userName.trim()[0].toUpperCase(),
                           style: GoogleFonts.plusJakartaSans(
                             fontSize: 20,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.primary,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.inkBlack,
                           ),
                         )
                       : const Icon(
                           Icons.person_rounded,
-                          color: AppColors.primary,
+                          color: AppColors.inkBlack,
                           size: 26,
                         ),
                 ),
@@ -1075,19 +1090,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 24),
         ],
       ),
+    ),
     );
   }
 
   Widget _buildSectionHeader(String title) {
-    return Text(
-      title,
-      style: GoogleFonts.plusJakartaSans(
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-        color: AppColors.primary,
-        letterSpacing: 0.5,
-      ),
-    );
+    return BrutalSectionHeader(title: title);
   }
 
   Widget _buildThemeTile(
@@ -1103,24 +1111,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: (isSelected ? AppColors.primary : AppColors.lightTextSecondary)
-              .withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          icon,
-          color: isSelected ? AppColors.primary : AppColors.lightTextSecondary,
-          size: 20,
-        ),
+      leading: BrutalIconBox(
+        icon: icon,
+        color: isSelected
+            ? AppColors.primary
+            : (isDark ? AppColors.darkCardAlt : AppColors.lightCardAlt),
+        iconColor: isSelected
+            ? AppColors.inkBlack
+            : (isDark
+                ? AppColors.darkTextSecondary
+                : AppColors.lightTextSecondary),
+        size: 38,
+        iconSize: 19,
       ),
       title: Text(
         title,
         style: GoogleFonts.plusJakartaSans(
           fontSize: 14,
-          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
         ),
       ),
       subtitle: Text(
@@ -1133,7 +1141,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       ),
       trailing: isSelected
-          ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+          ? Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: AppColors.inkBlack, width: 1.2),
+              ),
+              child: const Icon(
+                Icons.check_rounded,
+                size: 14,
+                color: AppColors.inkBlack,
+              ),
+            )
           : null,
       onTap: () {
         ref.read(themeModeProvider.notifier).setThemeMode(modeValue);
@@ -1152,23 +1172,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
-      secondary: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          isHidden ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-          color: color,
-          size: 20,
-        ),
+      secondary: BrutalIconBox(
+        icon: isHidden ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+        color: color,
+        iconColor: AppColors.contrastText(color),
+        size: 38,
+        iconSize: 19,
       ),
       title: Text(
         title,
         style: GoogleFonts.plusJakartaSans(
           fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
         ),
       ),
       subtitle: Text(

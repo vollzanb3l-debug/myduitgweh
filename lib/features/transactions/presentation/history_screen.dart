@@ -41,7 +41,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   void _stepPeriod(int delta, HistoryFilter filter) {
     if (filter == HistoryFilter.all) return;
     final newOffset = _offset + delta;
-    if (newOffset > 0) return; // Tidak bisa ke masa depan
+    if (newOffset > 0) return;
 
     final now = DateTime.now();
     DateTime newDate;
@@ -50,7 +50,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     } else if (filter == HistoryFilter.weekly) {
       newDate = now.add(Duration(days: newOffset * 7));
     } else {
-      // monthly
       newDate = DateTime(now.year, now.month + newOffset, 1);
     }
 
@@ -86,10 +85,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         computedOffset = pickedDay.difference(today).inDays;
       } else if (filter == HistoryFilter.weekly) {
         final nowMonday = today.subtract(Duration(days: today.weekday - 1));
-        final pickedMonday = pickedDay.subtract(Duration(days: pickedDay.weekday - 1));
-        computedOffset = (pickedMonday.difference(nowMonday).inDays / 7).round();
+        final pickedMonday =
+            pickedDay.subtract(Duration(days: pickedDay.weekday - 1));
+        computedOffset =
+            (pickedMonday.difference(nowMonday).inDays / 7).round();
       } else if (filter == HistoryFilter.monthly) {
-        computedOffset = (picked.year - now.year) * 12 + (picked.month - now.month);
+        computedOffset =
+            (picked.year - now.year) * 12 + (picked.month - now.month);
       }
 
       if (computedOffset > 0) computedOffset = 0;
@@ -114,7 +116,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       case HistoryFilter.weekly:
         final monday = target.subtract(Duration(days: target.weekday - 1));
         final start = DateTime(monday.year, monday.month, monday.day);
-        final end = DateTime(monday.year, monday.month, monday.day + 6, 23, 59, 59, 999);
+        final end = DateTime(
+          monday.year,
+          monday.month,
+          monday.day + 6,
+          23,
+          59,
+          59,
+          999,
+        );
         return !date.isBefore(start) && !date.isAfter(end);
       case HistoryFilter.monthly:
         return date.year == target.year && date.month == target.month;
@@ -146,7 +156,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final categoriesAsync = ref.watch(categoriesStreamProvider);
     final goalsAsync = ref.watch(savingGoalsStreamProvider);
 
-    // Siapkan map categoryId -> CategoryItem
     final categoryMap = <int, CategoryItem>{};
     categoriesAsync.whenData((categories) {
       for (final cat in categories) {
@@ -175,6 +184,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     };
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           activeDuit.isSemua
@@ -184,17 +194,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       ),
       body: Column(
         children: [
-          // 1. Filter Harian / Mingguan / Bulanan / Semua
+          // 1. Segmented Filter Tab Neo-Brutalisme (Seperti bar Today|Week|Month|All di Referensi)
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
-              vertical: 8.0,
-            ),
+            padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 6.0),
             child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.darkCard : const Color(0xFFF2ECE1),
-                borderRadius: BorderRadius.circular(999),
+              padding: const EdgeInsets.all(3),
+              decoration: NeoBrutal.pillDecoration(
+                context,
+                color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                shadowOffset: const Offset(2, 2),
               ),
               child: Row(
                 children: [
@@ -215,7 +223,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             onPrevious: () => _stepPeriod(-1, filter),
             onNext: _offset < 0 ? () => _stepPeriod(1, filter) : null,
             onResetToCurrent: _resetToCurrent,
-            onTapPeriod: filter != HistoryFilter.all ? () => _pickDirectDate(filter) : null,
+            onTapPeriod:
+                filter != HistoryFilter.all ? () => _pickDirectDate(filter) : null,
           ),
 
           const SizedBox(height: 4),
@@ -224,7 +233,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           Expanded(
             child: transactionsAsync.when(
               data: (allTransactions) {
-                // Filter transaksi sesuai rentang yang dipilih dan duit aktif
                 final filteredList = allTransactions.where((t) {
                   if (!activeDuit.isSemua && t.ledger != activeDuit.ledgerKey) {
                     return false;
@@ -233,9 +241,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 }).toList();
 
                 if (filteredList.isEmpty) {
-                  // Cari apakah ada transaksi terakhir di luar periode ini untuk rekomendasi lompat
                   final duitTransactions = allTransactions.where((t) {
-                    if (!activeDuit.isSemua && t.ledger != activeDuit.ledgerKey) {
+                    if (!activeDuit.isSemua &&
+                        t.ledger != activeDuit.ledgerKey) {
                       return false;
                     }
                     return true;
@@ -267,17 +275,33 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                             TextButton.icon(
                               onPressed: () {
                                 final now = DateTime.now();
-                                final today = DateTime(now.year, now.month, now.day);
-                                final targetDay = DateTime(latestAvailableDate!.year, latestAvailableDate.month, latestAvailableDate.day);
+                                final today =
+                                    DateTime(now.year, now.month, now.day);
+                                final targetDay = DateTime(
+                                  latestAvailableDate!.year,
+                                  latestAvailableDate.month,
+                                  latestAvailableDate.day,
+                                );
                                 int computedOffset = 0;
                                 if (filter == HistoryFilter.daily) {
-                                  computedOffset = targetDay.difference(today).inDays;
+                                  computedOffset =
+                                      targetDay.difference(today).inDays;
                                 } else if (filter == HistoryFilter.weekly) {
-                                  final nowMonday = today.subtract(Duration(days: today.weekday - 1));
-                                  final tMonday = targetDay.subtract(Duration(days: targetDay.weekday - 1));
-                                  computedOffset = (tMonday.difference(nowMonday).inDays / 7).round();
+                                  final nowMonday = today.subtract(
+                                    Duration(days: today.weekday - 1),
+                                  );
+                                  final tMonday = targetDay.subtract(
+                                    Duration(days: targetDay.weekday - 1),
+                                  );
+                                  computedOffset =
+                                      (tMonday.difference(nowMonday).inDays / 7)
+                                          .round();
                                 } else if (filter == HistoryFilter.monthly) {
-                                  computedOffset = (latestAvailableDate.year - now.year) * 12 + (latestAvailableDate.month - now.month);
+                                  computedOffset =
+                                      (latestAvailableDate.year - now.year) *
+                                              12 +
+                                          (latestAvailableDate.month -
+                                              now.month);
                                 }
                                 if (computedOffset > 0) computedOffset = 0;
                                 setState(() {
@@ -304,7 +328,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   );
                 }
 
-                // Hitung total ringkasan periode
                 int periodIncome = 0;
                 int periodExpense = 0;
                 for (final item in filteredList) {
@@ -315,7 +338,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   }
                 }
 
-                // Kelompokkan per tanggal: Key = "yyyy-MM-dd"
                 final grouped = <String, List<TransactionItem>>{};
                 for (final item in filteredList) {
                   final key =
@@ -326,7 +348,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 final sortedKeys = grouped.keys.toList()
                   ..sort((a, b) => b.compareTo(a));
 
-                // Lazy load / Paging limit untuk daftar jika 'all' atau data banyak
                 final displayKeys = sortedKeys.take(_pagingLimit).toList();
                 final hasMore = sortedKeys.length > displayKeys.length;
 
@@ -337,82 +358,105 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   ),
                   itemCount: displayKeys.length + (hasMore ? 2 : 1),
                   itemBuilder: (context, index) {
-                    // Header Ringkasan Periode di posisi teratas
+                    // Header Ringkasan Periode Neo-Brutalisme
                     if (index == 0) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 12.0),
-                        child: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkCard : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: AppCard(
+                                color: isDark
+                                    ? AppColors.darkCard
+                                    : AppColors.brutalMint
+                                        .withValues(alpha: 0.35),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 11,
+                                ),
+                                shadowOffset: const Offset(2.5, 2.5),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'PEMASUKAN PERIODE',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
+                                        color: isDark
+                                            ? AppColors.darkTextSecondary
+                                            : AppColors.inkBlack,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    MoneyText(
+                                      amount: periodIncome,
+                                      duit: activeDuit.storageKey,
+                                      prefix: '+ ',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w900,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures()
+                                        ],
+                                        color: isDark
+                                            ? AppColors.incomeBright
+                                            : AppColors.income,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Pemasukan Periode',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: AppCard(
+                                color: isDark
+                                    ? AppColors.darkCard
+                                    : AppColors.expenseLight,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 11,
+                                ),
+                                shadowOffset: const Offset(2.5, 2.5),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'PENGELUARAN PERIODE',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.5,
+                                        color: isDark
+                                            ? AppColors.darkTextSecondary
+                                            : AppColors.inkBlack,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  MoneyText(
-                                    amount: periodIncome,
-                                    duit: activeDuit.storageKey,
-                                    prefix: '+ ',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.income,
+                                    const SizedBox(height: 3),
+                                    MoneyText(
+                                      amount: periodExpense,
+                                      duit: activeDuit.storageKey,
+                                      prefix: '- ',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w900,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures()
+                                        ],
+                                        color: AppColors.expense,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                              Container(
-                                width: 1,
-                                height: 28,
-                                color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Pengeluaran Periode',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  MoneyText(
-                                    amount: periodExpense,
-                                    duit: activeDuit.storageKey,
-                                    prefix: '- ',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.expense,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       );
                     }
 
-                    // Tombol Muat Lebih Banyak jika paging aktif
                     if (hasMore && index == displayKeys.length + 1) {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -427,7 +471,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                             label: Text(
                               'Muat Lebih Banyak (${sortedKeys.length - displayKeys.length} tersisa)',
                               style: GoogleFonts.plusJakartaSans(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: FontWeight.w800,
                                 fontSize: 13,
                               ),
                             ),
@@ -441,7 +485,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     final groupItems = grouped[key]!;
                     final groupDate = groupItems.first.date;
 
-                    // Hitung subtotal untuk tanggal tersebut
                     int dayIncome = 0;
                     int dayExpense = 0;
                     for (final item in groupItems) {
@@ -458,76 +501,99 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                        // Header Tanggal & Subtotal
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8.0,
-                            vertical: 10.0,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _formatDateHeader(groupDate),
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.lightTextSecondary,
+                          // Header Tanggal & Subtotal bergaya bar tabel kuning/hitam Neo-Brutalisme
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: 8.0,
+                              bottom: 8.0,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 9,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? AppColors.darkCardAlt
+                                        : AppColors.primary,
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: AppColors.borderFor(isDark),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _formatDateHeader(groupDate),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: isDark
+                                          ? AppColors.darkTextPrimary
+                                          : AppColors.inkBlack,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              MoneyText(
-                                amount: netSubtotal.abs(),
-                                duit: activeDuit.storageKey,
-                                prefix: netSubtotal >= 0 ? '+ ' : '- ',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: netSubtotal >= 0
-                                      ? AppColors.income
-                                      : AppColors.expense,
+                                MoneyText(
+                                  amount: netSubtotal.abs(),
+                                  duit: activeDuit.storageKey,
+                                  prefix: netSubtotal >= 0 ? '+ ' : '- ',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures()
+                                    ],
+                                    color: netSubtotal >= 0
+                                        ? (isDark
+                                            ? AppColors.incomeBright
+                                            : AppColors.income)
+                                        : AppColors.expense,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
 
-                        // Item-item Transaksi di Tanggal Tersebut
-                        ...groupItems.map((item) {
-                          final category = categoryMap[item.categoryId];
-                          final goal = item.goalId != null ? goalMap[item.goalId] : null;
+                          ...groupItems.map((item) {
+                            final category = categoryMap[item.categoryId];
+                            final goal = item.goalId != null
+                                ? goalMap[item.goalId]
+                                : null;
 
-                          return TransactionListItem(
-                            transaction: item,
-                            category: category,
-                            goal: goal,
-                            onTap: () {
-                              context.push(
-                                '/tambah-transaksi',
-                                extra: item,
-                              );
-                            },
-                          );
-                        }),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (err, _) => ErrorState(
-              title: 'Gagal Memuat Riwayat',
-              message: 'Terjadi kendala saat mengambil riwayat transaksi. Silakan coba lagi.',
-              onRetry: () => ref.invalidate(transactionsStreamProvider),
+                            return TransactionListItem(
+                              transaction: item,
+                              category: category,
+                              goal: goal,
+                              onTap: () {
+                                context.push(
+                                  '/tambah-transaksi',
+                                  extra: item,
+                                );
+                              },
+                            );
+                          }),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (err, _) => ErrorState(
+                title: 'Gagal Memuat Riwayat',
+                message:
+                    'Terjadi kendala saat mengambil riwayat transaksi. Silakan coba lagi.',
+                onRetry: () => ref.invalidate(transactionsStreamProvider),
+              ),
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+    );
+  }
 
   Widget _buildFilterTab(
     String label,
@@ -536,6 +602,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
   ) {
     final isSelected = currentFilter == filterOption;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final selectedBg = isDark ? AppColors.primary : AppColors.inkBlack;
+    final selectedFg = isDark ? AppColors.inkBlack : Colors.white;
 
     return Expanded(
       child: GestureDetector(
@@ -550,23 +619,23 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           });
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
+            color: isSelected ? selectedBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Center(
             child: Text(
               label,
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                fontWeight: FontWeight.w800,
                 color: isSelected
-                    ? AppColors.darkAccent
+                    ? selectedFg
                     : (isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary),
+                        ? AppColors.darkTextSecondary
+                        : AppColors.lightTextSecondary),
               ),
             ),
           ),

@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/app_state_provider.dart';
+import '../../../core/widgets/neo_brutal.dart';
 import '../../../core/widgets/primary_button.dart';
 
 class RecoveryQuestionsScreen extends ConsumerStatefulWidget {
@@ -110,34 +111,39 @@ class _RecoveryQuestionsScreenState
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
+    return DotGridBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           widget.isEditing
               ? 'Ubah Pertanyaan Pemulihan'
               : 'Pertanyaan Pemulihan',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
         ),
         automaticallyImplyLeading: widget.isEditing,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
+                padding: const EdgeInsets.all(14),
+                decoration: NeoBrutal.cardDecoration(
+                  context,
+                  color: isDark ? AppColors.darkCard : AppColors.primary,
+                  shadowOffset: const Offset(3, 3),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.shield_rounded,
-                      color: AppColors.primaryDark,
-                      size: 24,
+                    const BrutalIconBox(
+                      icon: Icons.shield_rounded,
+                      color: AppColors.inkBlack,
+                      iconColor: AppColors.primary,
+                      size: 38,
+                      iconSize: 20,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -145,7 +151,8 @@ class _RecoveryQuestionsScreenState
                         'Pertanyaan ini digunakan jika Anda lupa PIN. Jawaban Anda disimpan aman dan dienkripsi.',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
-                          color: isDark ? Colors.white : AppColors.darkAccent,
+                          fontWeight: FontWeight.w700,
+                          color: isDark ? Colors.white : AppColors.inkBlack,
                         ),
                       ),
                     ),
@@ -260,6 +267,7 @@ class _RecoveryQuestionsScreenState
           ),
         ),
       ),
+    ),
     );
   }
 }

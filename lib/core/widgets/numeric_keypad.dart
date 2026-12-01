@@ -44,9 +44,9 @@ class NumericKeypad extends StatelessWidget {
           child: Text(
             digit,
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 26,
-              fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white : AppColors.darkAccent,
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              color: isDark ? Colors.white : AppColors.inkBlack,
             ),
           ),
           onTap: enabled ? () => onDigitPressed(digit) : null,
@@ -60,37 +60,30 @@ class NumericKeypad extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        // Tombol kiri bawah (bisa kosong atau aksi khusus)
         SizedBox(
           width: 72,
-          height: 72,
+          height: 64,
           child: Center(child: leftActionButton ?? const SizedBox.shrink()),
         ),
-
-        // Angka 0
         _buildKey(
           context: context,
           child: Text(
             '0',
             style: GoogleFonts.plusJakartaSans(
-              fontSize: 26,
-              fontWeight: FontWeight.w700,
-              color: isDark ? Colors.white : AppColors.darkAccent,
+              fontSize: 25,
+              fontWeight: FontWeight.w800,
+              color: isDark ? Colors.white : AppColors.inkBlack,
             ),
           ),
           onTap: enabled ? () => onDigitPressed('0') : null,
           isDark: isDark,
         ),
-
-        // Tombol Hapus (Backspace)
         _buildKey(
           context: context,
           child: Icon(
             Icons.backspace_outlined,
-            size: 26,
-            color: isDark
-                ? AppColors.darkTextSecondary
-                : AppColors.lightTextSecondary,
+            size: 24,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.inkBlack,
           ),
           onTap: enabled ? onBackspacePressed : null,
           isDark: isDark,
@@ -107,33 +100,35 @@ class NumericKeypad extends StatelessWidget {
     required bool isDark,
     bool isActionButton = false,
   }) {
-    final bgColor = isDark ? AppColors.darkCard : Colors.white;
+    final bgColor = isActionButton
+        ? (isDark ? AppColors.darkCardAlt : AppColors.lightCardAlt)
+        : (isDark ? AppColors.darkCard : Colors.white);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(36),
-        splashColor: AppColors.primary.withValues(alpha: 0.3),
-        highlightColor: AppColors.primary.withValues(alpha: 0.15),
-        child: Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isActionButton ? Colors.transparent : bgColor,
-            boxShadow: isActionButton
-                ? null
-                : [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+    return Container(
+      width: 72,
+      height: 64,
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: AppColors.borderFor(isDark),
+          width: 1.6,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.shadowFor(isDark),
+            offset: const Offset(2.5, 2.5),
+            blurRadius: 0,
           ),
-          alignment: Alignment.center,
-          child: child,
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          splashColor: AppColors.primary.withValues(alpha: 0.35),
+          child: Center(child: child),
         ),
       ),
     );

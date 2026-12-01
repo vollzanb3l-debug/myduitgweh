@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
+import 'neo_brutal.dart';
 import 'primary_button.dart';
 
 class ErrorState extends StatelessWidget {
@@ -33,79 +34,88 @@ class ErrorState extends StatelessWidget {
     if (isCompact) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 20, color: AppColors.expense),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                message,
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 13,
-                  color: secondaryTextColor,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: NeoBrutal.cardDecoration(context),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20, color: AppColors.expense),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  message,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: secondaryTextColor,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            TextButton.icon(
-              onPressed: onRetry,
-              icon: const Icon(Icons.refresh_rounded, size: 16),
-              label: const Text('Coba lagi'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                visualDensity: VisualDensity.compact,
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: onRetry,
+                icon: const Icon(Icons.refresh_rounded, size: 16),
+                label: const Text('Coba lagi'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.brutalBlue,
+                  visualDensity: VisualDensity.compact,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.expense.withOpacity(0.12),
-                shape: BoxShape.circle,
+        padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24.0),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: NeoBrutal.cardDecoration(context),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BrutalIconBox(
+                icon: icon,
+                color: AppColors.expense,
+                iconColor: Colors.white,
+                size: 64,
+                iconSize: 32,
+                withShadow: true,
               ),
-              child: Icon(icon, size: 48, color: AppColors.expense),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: primaryTextColor,
+              const SizedBox(height: 18),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: primaryTextColor,
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 14,
-                fontWeight: FontWeight.w400,
-                color: secondaryTextColor,
-                height: 1.4,
+              const SizedBox(height: 8),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: secondaryTextColor,
+                  height: 1.4,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            PrimaryButton(
-              text: 'Coba lagi',
-              icon: Icons.refresh_rounded,
-              width: 180,
-              onPressed: onRetry,
-            ),
-          ],
+              const SizedBox(height: 22),
+              PrimaryButton(
+                text: 'Coba lagi',
+                icon: Icons.refresh_rounded,
+                width: 180,
+                onPressed: onRetry,
+              ),
+            ],
+          ),
         ),
       ),
     );

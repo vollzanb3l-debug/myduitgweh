@@ -69,7 +69,15 @@ class _GoalsLedgerScreenState extends ConsumerState<GoalsLedgerScreen> {
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : Colors.white,
                 borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(24)),
+                    const BorderRadius.vertical(top: Radius.circular(16)),
+                border: Border(
+                  top: BorderSide(
+                    color: isDark
+                        ? AppColors.darkStrongBorder
+                        : AppColors.inkBlack,
+                    width: 2.0,
+                  ),
+                ),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -420,7 +428,15 @@ class _GoalsLedgerScreenState extends ConsumerState<GoalsLedgerScreen> {
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : Colors.white,
                 borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(24)),
+                    const BorderRadius.vertical(top: Radius.circular(16)),
+                border: Border(
+                  top: BorderSide(
+                    color: isDark
+                        ? AppColors.darkStrongBorder
+                        : AppColors.inkBlack,
+                    width: 2.0,
+                  ),
+                ),
               ),
               child: SingleChildScrollView(
                 child: Column(
@@ -876,11 +892,13 @@ class _GoalsLedgerScreenState extends ConsumerState<GoalsLedgerScreen> {
     final transactionsAsync =
         ref.watch(transactionsByLedgerStreamProvider('goal'));
 
-    return Scaffold(
+    return DotGridBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           AppLabels.duitPencapaian,
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
         ),
         centerTitle: true,
         actions: [
@@ -982,64 +1000,69 @@ class _GoalsLedgerScreenState extends ConsumerState<GoalsLedgerScreen> {
                 parent: BouncingScrollPhysics(),
               ),
               slivers: [
-                // Ringkasan Atas
+                // Ringkasan Atas Neo-Brutalisme (Ungu Aksen Duit Pencapaian)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: AppCard(
-                      padding: const EdgeInsets.all(20),
+                      color: AppColors.duitPencapaian,
+                      border: Border.all(
+                        color: isDark
+                            ? AppColors.darkStrongBorder
+                            : AppColors.inkBlack,
+                        width: 2.0,
+                      ),
+                      shadowOffset: const Offset(4, 4),
+                      padding: const EdgeInsets.all(18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.duitPencapaian
-                                      .withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.emoji_events_rounded,
-                                  color: AppColors.duitPencapaian,
-                                  size: 24,
-                                ),
+                              const BrutalIconBox(
+                                icon: Icons.emoji_events_rounded,
+                                color: AppColors.primary,
+                                iconColor: AppColors.inkBlack,
+                                size: 44,
+                                iconSize: 22,
+                                withShadow: true,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-Row(
+                                    Row(
                                       children: [
                                         Flexible(
                                           child: Text(
-                                            'Total Terkumpul Duit Pencapaian',
+                                            'TOTAL TERKUMPUL PENCAPAIAN',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.plusJakartaSans(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                              color: isDark
-                                                  ? AppColors.darkTextSecondary
-                                                  : AppColors.lightTextSecondary,
+                                              fontSize: 10.5,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: 0.5,
+                                              color: Colors.white
+                                                  .withValues(alpha: 0.9),
                                             ),
                                           ),
                                         ),
                                         const SizedBox(width: 6),
                                         GestureDetector(
                                           onTap: () {
-                                            ref.read(duitHideBalanceProvider.notifier).toggle('pencapaian');
+                                            ref
+                                                .read(duitHideBalanceProvider
+                                                    .notifier)
+                                                .toggle('pencapaian');
                                           },
                                           child: Icon(
-                                            ref.watch(isDuitHiddenProvider('pencapaian'))
+                                            ref.watch(isDuitHiddenProvider(
+                                                    'pencapaian'))
                                                 ? Icons.visibility_off_rounded
                                                 : Icons.visibility_rounded,
                                             size: 18,
-                                            color: isDark
-                                                ? AppColors.darkTextSecondary
-                                                : AppColors.lightTextSecondary,
+                                            color: Colors.white,
                                           ),
                                         ),
                                       ],
@@ -1048,11 +1071,12 @@ Row(
                                       amount: totalCurrent,
                                       duit: 'pencapaian',
                                       style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w800,
-                                        color: isDark
-                                            ? Colors.white
-                                            : AppColors.darkAccent,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w900,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures()
+                                        ],
+                                        color: Colors.white,
                                       ),
                                     ),
                                   ],
@@ -1061,42 +1085,76 @@ Row(
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text(
-                                    '${(progress * 100).toInt()}%',
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.duitPencapaian,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary,
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: AppColors.inkBlack,
+                                        width: 1.3,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '${(progress * 100).toInt()}%',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w900,
+                                        color: AppColors.inkBlack,
+                                      ),
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: AppColors.duitPencapaian,
-                                      side: const BorderSide(
-                                        color: AppColors.duitPencapaian,
-                                      ),
+                                  const SizedBox(height: 6),
+                                  InkWell(
+                                    onTap: () => showAturSaldoBottomSheet(
+                                      context: context,
+                                      ref: ref,
+                                      duit: DuitSelection.pencapaian,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
+                                    child: Container(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 8,
                                         vertical: 4,
                                       ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
+                                      decoration: BoxDecoration(
+                                        color: isDark
+                                            ? AppColors.darkCard
+                                            : Colors.white,
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: isDark
+                                              ? AppColors.darkStrongBorder
+                                              : AppColors.inkBlack,
+                                          width: 1.3,
+                                        ),
                                       ),
-                                    ),
-                                    icon: const Icon(Icons.restart_alt_rounded,
-                                        size: 14),
-                                    label: Text(
-                                      'Reset',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.restart_alt_rounded,
+                                            size: 13,
+                                            color: isDark
+                                                ? Colors.white
+                                                : AppColors.inkBlack,
+                                          ),
+                                          const SizedBox(width: 3),
+                                          Text(
+                                            'Reset',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w800,
+                                              color: isDark
+                                                  ? Colors.white
+                                                  : AppColors.inkBlack,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                    onPressed: () => showAturSaldoBottomSheet(
-                                      context: context,
-                                      ref: ref,
-                                      duit: DuitSelection.pencapaian,
                                     ),
                                   ),
                                 ],
@@ -1104,37 +1162,31 @@ Row(
                             ],
                           ),
                           const SizedBox(height: 14),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 8,
-                              backgroundColor: isDark
-                                  ? AppColors.darkBorder
-                                  : AppColors.lightBorder,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Color(0xFFF59E0B),
-                              ),
-                            ),
+                          BrutalProgressBar(
+                            value: progress,
+                            fillColor: AppColors.primary,
+                            height: 12,
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                ref.watch(isDuitHiddenProvider('pencapaian')) ? 'Target Total: Rp ••••••' : 'Target Total: ${formatRupiah(totalTarget)}',
+                                ref.watch(isDuitHiddenProvider('pencapaian'))
+                                    ? 'Target Total: Rp ••••••'
+                                    : 'Target Total: ${formatRupiah(totalTarget)}',
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
-                                  color: isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.lightTextSecondary,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white.withValues(alpha: 0.9),
                                 ),
                               ),
                               Text(
                                 '${goals.length} Impian Terdaftar',
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 12,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
                                 ),
                               ),
                             ],
@@ -1150,22 +1202,13 @@ Row(
               child: Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Daftar Target Barang / Impian',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () => _showGoalDialog(),
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('Target Baru'),
-                    ),
-                  ],
+                child: BrutalSectionHeader(
+                  title: 'Daftar Target Barang / Impian',
+                  trailing: TextButton.icon(
+                    onPressed: () => _showGoalDialog(),
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('Target Baru'),
+                  ),
                 ),
               ),
             ),
@@ -1183,25 +1226,20 @@ Row(
 
                         return AppCard(
                           margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(15),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  Container(
-                                    width: 44,
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF59E0B)
-                                          .withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Icon(
-                                      iconData,
-                                      color: const Color(0xFFF59E0B),
-                                      size: 24,
-                                    ),
+                                  BrutalIconBox(
+                                    icon: iconData,
+                                    color: isFinished
+                                        ? AppColors.brutalMint
+                                        : AppColors.primary,
+                                    iconColor: AppColors.inkBlack,
+                                    size: 42,
+                                    iconSize: 21,
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
@@ -1212,7 +1250,7 @@ Row(
                                         Text(
                                           g.name,
                                           style: GoogleFonts.plusJakartaSans(
-                                            fontWeight: FontWeight.w700,
+                                            fontWeight: FontWeight.w800,
                                             fontSize: 15,
                                           ),
                                         ),
@@ -1223,6 +1261,7 @@ Row(
                                               : 'Tanpa tenggat waktu',
                                           style: GoogleFonts.plusJakartaSans(
                                             fontSize: 11,
+                                            fontWeight: FontWeight.w600,
                                             color: isDark
                                                 ? AppColors.darkTextSecondary
                                                 : AppColors.lightTextSecondary,
@@ -1248,71 +1287,84 @@ Row(
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(6),
-                                child: LinearProgressIndicator(
-                                  value: progress,
-                                  minHeight: 8,
-                                  backgroundColor: isDark
-                                      ? AppColors.darkBorder
-                                      : AppColors.lightBorder,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    isFinished
-                                        ? AppColors.income
-                                        : const Color(0xFFF59E0B),
-                                  ),
-                                ),
+                              BrutalProgressBar(
+                                value: progress,
+                                fillColor: isFinished
+                                    ? AppColors.brutalMint
+                                    : AppColors.duitPencapaian,
+                                height: 10,
                               ),
                               const SizedBox(height: 10),
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        ref.watch(isDuitHiddenProvider('pencapaian')) ? 'Rp •••••• / Rp ••••••' : '${formatRupiah(g.currentAmount)} / ${formatRupiah(g.targetAmount)}',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 13,
-                                          color: isFinished
-                                              ? AppColors.income
-                                              : (isDark
-                                                  ? Colors.white
-                                                  : AppColors.darkAccent),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          ref.watch(isDuitHiddenProvider(
+                                                  'pencapaian'))
+                                              ? 'Rp •••••• / Rp ••••••'
+                                              : '${formatRupiah(g.currentAmount)} / ${formatRupiah(g.targetAmount)}',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontWeight: FontWeight.w800,
+                                            fontSize: 12.5,
+                                            fontFeatures: const [
+                                              FontFeature.tabularFigures()
+                                            ],
+                                            color: isFinished
+                                                ? (isDark
+                                                    ? AppColors.incomeBright
+                                                    : AppColors.income)
+                                                : (isDark
+                                                    ? Colors.white
+                                                    : AppColors.inkBlack),
+                                          ),
                                         ),
-                                      ),
-                                      Text(
-                                        isFinished
-                                            ? 'Target Tercapai! 🎉'
-                                            : '${(progress * 100).toInt()}% tercapai',
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 11,
-                                          color: isFinished
-                                              ? AppColors.income
-                                              : AppColors.lightTextSecondary,
-                                          fontWeight: isFinished
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
+                                        Text(
+                                          isFinished
+                                              ? 'Target Tercapai! 🎉'
+                                              : '${(progress * 100).toInt()}% tercapai',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 11,
+                                            color: isFinished
+                                                ? (isDark
+                                                    ? AppColors.incomeBright
+                                                    : AppColors.income)
+                                                : (isDark
+                                                    ? AppColors
+                                                        .darkTextSecondary
+                                                    : AppColors
+                                                        .lightTextSecondary),
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
+                                  const SizedBox(width: 8),
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: isFinished
-                                          ? AppColors.income
+                                          ? AppColors.brutalMint
                                           : AppColors.primary,
-                                      foregroundColor: AppColors.darkAccent,
+                                      foregroundColor: AppColors.inkBlack,
+                                      minimumSize: const Size(86, 38),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 14,
                                         vertical: 8,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(8),
+                                        side: BorderSide(
+                                          color: isDark
+                                              ? AppColors.darkStrongBorder
+                                              : AppColors.inkBlack,
+                                          width: 1.5,
+                                        ),
                                       ),
                                     ),
                                     onPressed: () => _showDepositToGoalDialog(
@@ -1320,7 +1372,8 @@ Row(
                                       allGoals: goals,
                                       allWallets: allWallets,
                                     ),
-                                    icon: const Icon(Icons.add_rounded, size: 16),
+                                    icon:
+                                        const Icon(Icons.add_rounded, size: 16),
                                     label: const Text('Setor'),
                                   ),
                                 ],
@@ -1335,16 +1388,10 @@ Row(
                 ),
 
             // Header Riwayat Setoran Pencapaian
-            SliverToBoxAdapter(
+            const SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Text(
-                  'Riwayat Setoran Pencapaian',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: BrutalSectionHeader(title: 'Riwayat Setoran Pencapaian'),
               ),
             ),
 
@@ -1426,21 +1473,19 @@ Row(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
-            ),
-          ],
+          border: Border(
+            top: BorderSide(color: AppColors.borderFor(isDark), width: 1.6),
+          ),
         ),
         child: SafeArea(
           child: PrimaryButton(
             text: '+ Target Baru',
+            backgroundColor: AppColors.duitPencapaian,
             onPressed: () => _showGoalDialog(),
           ),
         ),
       ),
+    ),
     );
   }
 }

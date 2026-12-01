@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
+import 'neo_brutal.dart';
 
 class MainScaffold extends StatelessWidget {
   final Widget child;
@@ -39,61 +40,93 @@ class MainScaffold extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final selectedIndex = _calculateSelectedIndex(context);
     final navBgColor = isDark ? AppColors.darkCard : AppColors.lightCard;
+    final borderColor = AppColors.borderFor(isDark);
 
     final primaryColor = Theme.of(context).primaryColor;
-    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
+    final onPrimaryColor = AppColors.contrastText(primaryColor);
 
-    return Scaffold(
-      body: child,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/tambah-transaksi'),
-        backgroundColor: primaryColor,
-        foregroundColor: onPrimaryColor,
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: const Icon(Icons.add_rounded, size: 30),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8.0,
-        color: navBgColor,
-        elevation: 10,
-        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-        height: 68,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildNavItem(
-              context: context,
-              index: 0,
-              selectedIndex: selectedIndex,
-              icon: Icons.home_rounded,
-              label: 'Beranda',
+    return DotGridBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: child,
+        floatingActionButton: Container(
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: primaryColor,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+              width: 2.0,
             ),
-            _buildNavItem(
-              context: context,
-              index: 1,
-              selectedIndex: selectedIndex,
-              icon: Icons.receipt_long_rounded,
-              label: 'Riwayat',
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadowFor(isDark),
+                offset: const Offset(3, 3),
+                blurRadius: 0,
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => context.push('/tambah-transaksi'),
+              borderRadius: BorderRadius.circular(12),
+              child: Icon(Icons.add_rounded, size: 30, color: onPrimaryColor),
             ),
-            const SizedBox(width: 48), // Spasi untuk tombol '+' di tengah
-            _buildNavItem(
-              context: context,
-              index: 2,
-              selectedIndex: selectedIndex,
-              icon: Icons.bar_chart_rounded,
-              label: 'Statistik',
+          ),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: navBgColor,
+            border: Border(
+              top: BorderSide(color: borderColor, width: 1.8),
             ),
-            _buildNavItem(
-              context: context,
-              index: 3,
-              selectedIndex: selectedIndex,
-              icon: Icons.account_balance_wallet_rounded,
-              label: 'Duit',
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 66,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildNavItem(
+                      context: context,
+                      index: 0,
+                      selectedIndex: selectedIndex,
+                      icon: Icons.home_rounded,
+                      label: 'Beranda',
+                    ),
+                    _buildNavItem(
+                      context: context,
+                      index: 1,
+                      selectedIndex: selectedIndex,
+                      icon: Icons.receipt_long_rounded,
+                      label: 'Riwayat',
+                    ),
+                    const SizedBox(width: 56), // Spasi untuk tombol '+' di tengah
+                    _buildNavItem(
+                      context: context,
+                      index: 2,
+                      selectedIndex: selectedIndex,
+                      icon: Icons.bar_chart_rounded,
+                      label: 'Statistik',
+                    ),
+                    _buildNavItem(
+                      context: context,
+                      index: 3,
+                      selectedIndex: selectedIndex,
+                      icon: Icons.account_balance_wallet_rounded,
+                      label: 'Duit',
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -109,29 +142,40 @@ class MainScaffold extends StatelessWidget {
     final isSelected = index == selectedIndex;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final selectedColor = Theme.of(context).primaryColor;
+    final activeBg = isDark ? AppColors.primary : AppColors.inkBlack;
+    final activeFg = isDark ? AppColors.inkBlack : Colors.white;
     final unselectedColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
-    final color = isSelected ? selectedColor : unselectedColor;
 
     return InkWell(
       onTap: () => _onItemTapped(index, context),
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 11.0, vertical: 6.0),
+        decoration: isSelected
+            ? BoxDecoration(
+                color: activeBg,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+                  width: 1.4,
+                ),
+              )
+            : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 3),
+            Icon(icon, color: isSelected ? activeFg : unselectedColor, size: 20),
+            const SizedBox(height: 2),
             Text(
               label,
               style: GoogleFonts.plusJakartaSans(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: color,
+                fontSize: 10.5,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                color: isSelected ? activeFg : unselectedColor,
               ),
             ),
           ],

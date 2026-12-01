@@ -183,37 +183,34 @@ class _WelcomeNameScreenState extends ConsumerState<WelcomeNameScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
+    return DotGridBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 40),
+              const SizedBox(height: 36),
 
-              // Ikon Maskot / Profil
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary.withValues(alpha: 0.2),
-                ),
-                child: const Icon(
-                  Icons.waving_hand_rounded,
-                  size: 38,
-                  color: AppColors.primary,
-                ),
+              // Ikon Maskot / Profil Neo-Brutalisme
+              const BrutalIconBox(
+                icon: Icons.waving_hand_rounded,
+                color: AppColors.primary,
+                iconColor: AppColors.inkBlack,
+                size: 70,
+                iconSize: 36,
+                withShadow: true,
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 26),
 
               // Judul & Deskripsi
               Text(
                 'Selamat Datang di MyDuitGweh!',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 26,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w900,
                   color: isDark
                       ? AppColors.darkTextPrimary
                       : AppColors.lightTextPrimary,
@@ -233,14 +230,15 @@ class _WelcomeNameScreenState extends ConsumerState<WelcomeNameScreen> {
                 ),
               ),
 
-              const SizedBox(height: 36),
+              const SizedBox(height: 32),
 
               // Kolom Input Nama
               Text(
                 'Nama Panggilan',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.4,
                   color: isDark
                       ? AppColors.darkTextPrimary
                       : AppColors.lightTextPrimary,
@@ -253,7 +251,7 @@ class _WelcomeNameScreenState extends ConsumerState<WelcomeNameScreen> {
                 textCapitalization: TextCapitalization.words,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Contoh: Budi, Sarah, Rizky',
@@ -270,7 +268,7 @@ class _WelcomeNameScreenState extends ConsumerState<WelcomeNameScreen> {
                 onSubmitted: (_) => _submitName(),
               ),
 
-              const SizedBox(height: 48),
+              const SizedBox(height: 44),
 
               // Tombol Lanjut
               PrimaryButton(
@@ -288,8 +286,8 @@ class _WelcomeNameScreenState extends ConsumerState<WelcomeNameScreen> {
                     'Pernah memakai MyDuitGweh? Pulihkan data lama',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? AppColors.primary : AppColors.brutalBlue,
                     ),
                   ),
                 ),
@@ -298,6 +296,7 @@ class _WelcomeNameScreenState extends ConsumerState<WelcomeNameScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

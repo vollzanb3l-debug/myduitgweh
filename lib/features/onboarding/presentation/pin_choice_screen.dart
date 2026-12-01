@@ -25,7 +25,9 @@ class PinChoiceScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
+    return DotGridBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
@@ -33,30 +35,16 @@ class PinChoiceScreen extends ConsumerWidget {
             children: [
               const Spacer(),
 
-              // Ikon Gembok / Keamanan
-              Container(
-                width: 110,
-                height: 110,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary.withValues(alpha: 0.15),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.2),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.lock_outline_rounded,
-                    size: 54,
-                    color: AppColors.primary,
-                  ),
-                ),
+              // Ikon Gembok / Keamanan Neo-Brutalisme
+              const BrutalIconBox(
+                icon: Icons.lock_outline_rounded,
+                color: AppColors.primary,
+                iconColor: AppColors.inkBlack,
+                size: 104,
+                iconSize: 52,
+                withShadow: true,
               ),
-              const SizedBox(height: 36),
+              const SizedBox(height: 32),
 
               // Judul & Teks Penjelasan
               Text(
@@ -64,7 +52,7 @@ class PinChoiceScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 26,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w900,
                   color: isDark
                       ? AppColors.darkTextPrimary
                       : AppColors.lightTextPrimary,
@@ -103,7 +91,7 @@ class PinChoiceScreen extends ConsumerWidget {
                     'Lewati dulu',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 15,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       color: isDark
                           ? AppColors.darkTextSecondary
                           : AppColors.lightTextSecondary,
@@ -116,6 +104,7 @@ class PinChoiceScreen extends ConsumerWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

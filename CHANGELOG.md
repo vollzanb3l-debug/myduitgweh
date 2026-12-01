@@ -2,6 +2,22 @@
 
 Semua perubahan penting pada aplikasi MyDuitGweh dicatat dalam dokumen ini.
 
+## [1.1.0] - 2026-12-01 (Redesign UI Neo-Brutalisme)
+
+### Perubahan Antarmuka (UI Art Style Menyeluruh)
+- **Sistem Desain Neo-Brutalisme**:
+  - Mengubah seluruh tampilan antarmuka aplikasi menjadi gaya visual **Neo-Brutalisme** terinspirasi dari dashboard modern: latar kertas krem berpola dot-grid (`DotGridBackground`), border hitam solid tegas (`1.6–2.0px`), bayangan geser keras (*hard offset shadow* tanpa blur), dan sudut membulat tajam rapi (`8–10px`).
+  - Palet warna cerah berkarakter tinggi: Kuning Cerah (`#FACC15`), Hijau Mint (`#34D399`), Biru Elektrik (`#4D96FF`), Ungu Cerah (`#A855F7`), Cyan Segar (`#4CE0D2`), dan Merah Koral (`#FF6B6B`) dengan kontras teks otomatis (`AppColors.contrastText`) agar selalu tajam terbaca.
+  - Dukungan penuh **Mode Gelap Neo-Brutalisme** (latar karbon gelap berpola dot-grid dengan kartu gelap berborder tegas dan bayangan hitam pekat).
+- **Komponen Inti & Seluruh Layar**:
+  - Menambahkan helper dan komponen baru di `lib/core/widgets/neo_brutal.dart` (`NeoBrutal`, `DotGridBackground`, `BrutalSectionHeader`, `BrutalIconBox`, `BrutalProgressBar`).
+  - Memperbarui tampilan `AppTheme`, `AppCard`, `PrimaryButton`, `MainScaffold` (navigasi bawah & FAB kotak berborder), `PeriodNavigator`, `TransactionListItem`, `EmptyState`, `ErrorState`, `GlobalErrorView`, `NumericKeypad`, dan `AturSaldoSheet`.
+  - Menerapkan art style secara menyeluruh pada Beranda, Riwayat, Statistik, Daftar Duit, Duit Utama, Duit Saldo, Duit Tabungan, Duit Pencapaian, Tambah/Edit Transaksi, Pengaturan, Tentang, Panduan Penggunaan, Splash, Onboarding, dan Layar Kunci PIN.
+- **Keamanan Data & Kompatibilitas 100%**:
+  - Tidak ada perubahan pada struktur database (`schemaVersion: 7`), format cadangan (`backupVersion: 3`), maupun logika bisnis. Semua data lama pengguna dan berkas cadangan (.json) lama tetap 100% utuh dan kompatibel penuh.
+
+---
+
 ## [1.0.2] - 2026-11-09 (Tahap 18)
 
 ### Perbaikan Regresi & Peningkatan Kualitas

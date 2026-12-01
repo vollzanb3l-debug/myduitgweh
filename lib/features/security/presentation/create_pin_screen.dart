@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/providers/app_state_provider.dart';
+import '../../../core/widgets/neo_brutal.dart';
 import '../../../core/widgets/numeric_keypad.dart';
 
 import 'recovery_questions_screen.dart';
@@ -122,11 +123,13 @@ class _CreatePinScreenState extends ConsumerState<CreatePinScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final currentCode = _isConfirming ? _confirmPin : _firstPin;
 
-    return Scaffold(
+    return DotGridBackground(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(
           widget.isChangingPin ? 'Ubah PIN' : 'Buat PIN',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
@@ -160,7 +163,7 @@ class _CreatePinScreenState extends ConsumerState<CreatePinScreen> {
                         _isConfirming ? 'Konfirmasi PIN Anda' : 'Masukkan 4 Digit PIN',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 22,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w900,
                           color: isDark
                               ? AppColors.darkTextPrimary
                               : AppColors.lightTextPrimary,
@@ -181,29 +184,34 @@ class _CreatePinScreenState extends ConsumerState<CreatePinScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // 4 Indikator Bulatan PIN
+                      // 4 Indikator Kotak PIN Neo-Brutalisme
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: List.generate(4, (index) {
                           final isFilled = index < currentCode.length;
                           return AnimatedContainer(
                             duration: const Duration(milliseconds: 150),
-                            margin: const EdgeInsets.symmetric(horizontal: 10),
-                            width: 18,
-                            height: 18,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            width: 22,
+                            height: 22,
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
+                              borderRadius: BorderRadius.circular(5),
                               color: isFilled
                                   ? AppColors.primary
-                                  : Colors.transparent,
+                                  : (isDark ? AppColors.darkCard : Colors.white),
                               border: Border.all(
-                                color: isFilled
-                                    ? AppColors.primary
-                                    : (isDark
-                                        ? AppColors.darkBorder
-                                        : AppColors.lightBorder),
-                                width: 2.5,
+                                color: AppColors.borderFor(isDark),
+                                width: 1.8,
                               ),
+                              boxShadow: isFilled
+                                  ? [
+                                      BoxShadow(
+                                        color: AppColors.shadowFor(isDark),
+                                        offset: const Offset(2, 2),
+                                        blurRadius: 0,
+                                      ),
+                                    ]
+                                  : null,
                             ),
                           );
                         }),
@@ -219,7 +227,7 @@ class _CreatePinScreenState extends ConsumerState<CreatePinScreen> {
                             style: GoogleFonts.plusJakartaSans(
                               color: AppColors.expense,
                               fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
@@ -241,6 +249,7 @@ class _CreatePinScreenState extends ConsumerState<CreatePinScreen> {
           },
         ),
       ),
+    ),
     );
   }
 }

@@ -9,6 +9,7 @@ import '../models/duit_type.dart';
 import '../providers/app_state_provider.dart';
 import '../utils/currency_input_formatter.dart';
 import '../utils/formatters.dart';
+import 'neo_brutal.dart';
 import '../../data/repositories/providers.dart';
 
 /// Menampilkan Bottom Sheet menu Atur Saldo sesuai Duit aktif
@@ -20,51 +21,52 @@ void showAturSaldoBottomSheet({
 }) {
   if (duit.isSemua) return;
 
+  final isDarkOuter = Theme.of(context).brightness == Brightness.dark;
+
   showModalBottomSheet(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
+    shape: NeoBrutal.sheetShape(isDarkOuter),
     builder: (ctx) {
       final isDark = Theme.of(ctx).brightness == Brightness.dark;
 
       return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(
                 child: Container(
-                  width: 40,
+                  width: 44,
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 16),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+                    color: AppColors.borderFor(isDark),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: duit.color.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.tune_rounded, color: duit.color, size: 22),
+                  BrutalIconBox(
+                    icon: Icons.tune_rounded,
+                    color: duit.color,
+                    size: 40,
+                    iconSize: 20,
+                    withShadow: true,
                   ),
                   const SizedBox(width: 12),
-                  Text(
-                    'Atur Saldo ${duit.label}',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.lightTextPrimary,
+                  Expanded(
+                    child: Text(
+                      'Atur Saldo ${duit.label}',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: isDark
+                            ? AppColors.darkTextPrimary
+                            : AppColors.lightTextPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -77,21 +79,17 @@ void showAturSaldoBottomSheet({
                 // 1. Tambah Saldo
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.income.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.add_circle_outline_rounded,
-                      color: AppColors.income,
-                    ),
+                  leading: const BrutalIconBox(
+                    icon: Icons.add_circle_outline_rounded,
+                    color: AppColors.brutalMint,
+                    iconColor: AppColors.inkBlack,
+                    size: 38,
+                    iconSize: 20,
                   ),
                   title: Text(
                     'Tambah Saldo',
                     style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       fontSize: 15,
                     ),
                   ),
@@ -108,21 +106,17 @@ void showAturSaldoBottomSheet({
                 // 2. Koreksi Saldo
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B82F6).withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.edit_note_rounded,
-                      color: Color(0xFF3B82F6),
-                    ),
+                  leading: const BrutalIconBox(
+                    icon: Icons.edit_note_rounded,
+                    color: AppColors.brutalBlue,
+                    iconColor: Colors.white,
+                    size: 38,
+                    iconSize: 20,
                   ),
                   title: Text(
                     'Koreksi Saldo',
                     style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       fontSize: 15,
                     ),
                   ),
@@ -139,21 +133,17 @@ void showAturSaldoBottomSheet({
                 // 3. Reset Saldo
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.expense.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.restart_alt_rounded,
-                      color: AppColors.expense,
-                    ),
+                  leading: const BrutalIconBox(
+                    icon: Icons.restart_alt_rounded,
+                    color: AppColors.expense,
+                    iconColor: Colors.white,
+                    size: 38,
+                    iconSize: 20,
                   ),
                   title: Text(
                     'Reset Saldo',
                     style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       fontSize: 15,
                       color: AppColors.expense,
                     ),
@@ -171,21 +161,17 @@ void showAturSaldoBottomSheet({
                 // Duit Pencapaian -> Reset Progres
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: AppColors.expense.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.refresh_rounded,
-                      color: AppColors.expense,
-                    ),
+                  leading: const BrutalIconBox(
+                    icon: Icons.refresh_rounded,
+                    color: AppColors.expense,
+                    iconColor: Colors.white,
+                    size: 38,
+                    iconSize: 20,
                   ),
                   title: Text(
                     'Reset Progres Pencapaian',
                     style: GoogleFonts.plusJakartaSans(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w800,
                       fontSize: 15,
                       color: AppColors.expense,
                     ),
@@ -343,7 +329,11 @@ Future<void> _showTambahSaldoDialog(
                 child: const Text('Batal'),
               ),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: duit.color),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: duit.color,
+                  foregroundColor: AppColors.contrastText(duit.color),
+                  minimumSize: const Size(88, 42),
+                ),
                 onPressed: () async {
                   if (formKey.currentState?.validate() != true) return;
                   final amount = CurrencyInputFormatter.parseRupiah(amountController.text);
@@ -512,7 +502,11 @@ Future<void> _showKoreksiSaldoDialog(
                 child: const Text('Batal'),
               ),
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: duit.color),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: duit.color,
+                  foregroundColor: AppColors.contrastText(duit.color),
+                  minimumSize: const Size(88, 42),
+                ),
                 onPressed: () async {
                   final actual = CurrencyInputFormatter.parseRupiah(actualController.text);
                   await ref.read(transactionRepositoryProvider).correctBalance(

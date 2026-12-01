@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../constants/app_colors.dart';
+import 'neo_brutal.dart';
+import 'primary_button.dart';
 
 class EmptyState extends StatelessWidget {
   final String title;
@@ -33,69 +35,58 @@ class EmptyState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.12),
-                shape: BoxShape.circle,
+        padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24.0),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          decoration: NeoBrutal.cardDecoration(context),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BrutalIconBox(
+                icon: icon,
+                color: AppColors.primary,
+                iconColor: AppColors.inkBlack,
+                size: 64,
+                iconSize: 32,
+                withShadow: true,
               ),
-              child: Icon(icon, size: 48, color: AppColors.primary),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: primaryTextColor,
-              ),
-            ),
-            if (message != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 18),
               Text(
-                message!,
+                title,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                  color: secondaryTextColor,
-                  height: 1.4,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: primaryTextColor,
                 ),
               ),
-            ],
-            if (action != null) ...[
-              const SizedBox(height: 24),
-              action!,
-            ] else if (buttonText != null && onButtonPressed != null) ...[
-              const SizedBox(height: 24),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.darkAccent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                ),
-                onPressed: onButtonPressed,
-                child: Text(
-                  buttonText!,
+              if (message != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  message!,
+                  textAlign: TextAlign.center,
                   style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: secondaryTextColor,
+                    height: 1.45,
                   ),
                 ),
-              ),
+              ],
+              if (action != null) ...[
+                const SizedBox(height: 22),
+                action!,
+              ] else if (buttonText != null && onButtonPressed != null) ...[
+                const SizedBox(height: 22),
+                PrimaryButton(
+                  text: buttonText!,
+                  height: 46,
+                  onPressed: onButtonPressed,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

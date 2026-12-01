@@ -8,6 +8,7 @@ import '../constants/category_constants.dart';
 import '../utils/formatters.dart';
 import '../utils/icon_helper.dart';
 import 'app_card.dart';
+import 'neo_brutal.dart';
 import '../../data/models/category_model.dart';
 import '../../data/models/saving_goal_model.dart';
 import '../../data/models/transaction_model.dart';
@@ -81,21 +82,26 @@ class TransactionListItem extends ConsumerWidget {
 
     final cardChild = AppCard(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      shadowOffset: const Offset(2.5, 2.5),
       onTap: onTap,
       child: Row(
         children: [
-          // Ikon Kategori dengan Warna Bawaan Cerah
+          // Ikon Kategori Kotak-Membulat Neo-Brutalisme dengan Warna Bawaan Cerah
           Container(
-            width: 44,
-            height: 44,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
-              color: catColor.withOpacity(isDark ? 0.22 : 0.14),
-              shape: BoxShape.circle,
+              color: catColor.withValues(alpha: isDark ? 0.28 : 0.2),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isDark ? catColor.withValues(alpha: 0.7) : AppColors.inkBlack,
+                width: 1.4,
+              ),
             ),
-            child: Icon(catIcon, color: catColor, size: 22),
+            child: Icon(catIcon, color: catColor, size: 20),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
 
           // Judul Kategori & Catatan/Tanggal
           Expanded(
@@ -105,8 +111,8 @@ class TransactionListItem extends ConsumerWidget {
                 Text(
                   titleText,
                   style: GoogleFonts.plusJakartaSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
                     color: isDark
                         ? AppColors.darkTextPrimary
                         : AppColors.lightTextPrimary,
@@ -137,6 +143,7 @@ class TransactionListItem extends ConsumerWidget {
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 11,
+                    fontWeight: FontWeight.w600,
                     color: isDark
                         ? AppColors.darkTextSecondary
                         : AppColors.lightTextSecondary,
@@ -145,18 +152,21 @@ class TransactionListItem extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
 
-          // Nominal Transaksi (+ Hijau / - Merah)
+          // Nominal Transaksi (+ Hijau / - Merah) dengan gaya tabular rapi
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
                 '${isIncome ? '+' : '-'} ${formatRupiah(transaction.amount)}',
                 style: GoogleFonts.plusJakartaSans(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: isIncome ? AppColors.income : AppColors.expense,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color: isIncome
+                      ? (isDark ? AppColors.incomeBright : AppColors.income)
+                      : AppColors.expense,
                 ),
               ),
             ],
@@ -168,11 +178,13 @@ class TransactionListItem extends ConsumerWidget {
             IconButton(
               icon: Icon(
                 Icons.delete_outline_rounded,
-                size: 20,
-                color: isDark ? Colors.white38 : Colors.black38,
+                size: 19,
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.lightTextSecondary,
               ),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
               tooltip: 'Hapus Transaksi',
               onPressed: () => showDeleteTransactionDialog(
                 context,
@@ -207,18 +219,22 @@ class TransactionListItem extends ConsumerWidget {
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
           color: AppColors.expense,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+            width: 1.6,
+          ),
         ),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Icon(Icons.delete_outline_rounded, color: Colors.white, size: 24),
+            Icon(Icons.delete_outline_rounded, color: Colors.white, size: 22),
             SizedBox(width: 6),
             Text(
               'Hapus',
               style: TextStyle(
                 color: Colors.white,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ],
@@ -253,7 +269,8 @@ Future<bool?> showDeleteTransactionDialog(
     impactMessage =
         'Nominal terkumpul pada target$goalName akan berkurang sebesar ${formatRupiah(item.amount)}.';
     if (isTransfer) {
-      impactMessage += '\nSaldo catatan sumber yang terpotong juga akan dikembalikan.';
+      impactMessage +=
+          '\nSaldo catatan sumber yang terpotong juga akan dikembalikan.';
     }
   } else if (isTransfer) {
     impactMessage =
@@ -281,16 +298,17 @@ Future<bool?> showDeleteTransactionDialog(
 
   final categoryName = goal?.name != null
       ? 'Setor: ${goal!.name}'
-      : (category?.name ?? (item.note?.isNotEmpty == true ? item.note! : 'Transaksi'));
+      : (category?.name ??
+          (item.note?.isNotEmpty == true ? item.note! : 'Transaksi'));
 
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: NeoBrutal.dialogShape(isDark),
       title: Text(
         'Hapus Transaksi?',
         style: GoogleFonts.plusJakartaSans(
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w800,
           fontSize: 18,
         ),
       ),
@@ -302,17 +320,14 @@ Future<bool?> showDeleteTransactionDialog(
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkBackground : const Color(0xFFF6F2EB),
-              borderRadius: BorderRadius.circular(12),
-            ),
+            decoration: NeoBrutal.insetDecoration(ctx),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   categoryName,
                   style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
                 ),
@@ -321,7 +336,7 @@ Future<bool?> showDeleteTransactionDialog(
                   '${item.type == "income" ? "Masuk" : "Keluar"}: ${formatRupiah(item.amount)}',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: item.type == 'income'
                         ? AppColors.income
                         : AppColors.expense,
@@ -359,8 +374,10 @@ Future<bool?> showDeleteTransactionDialog(
           child: Text(
             'Batal',
             style: GoogleFonts.plusJakartaSans(
-              fontWeight: FontWeight.w600,
-              color: AppColors.lightTextSecondary,
+              fontWeight: FontWeight.w700,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextSecondary,
             ),
           ),
         ),
@@ -368,14 +385,19 @@ Future<bool?> showDeleteTransactionDialog(
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.expense,
             foregroundColor: Colors.white,
+            minimumSize: const Size(88, 40),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(
+                color: isDark ? AppColors.darkStrongBorder : AppColors.inkBlack,
+                width: 1.5,
+              ),
             ),
           ),
           onPressed: () => Navigator.of(ctx).pop(true),
           child: Text(
             'Hapus',
-            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w800),
           ),
         ),
       ],
@@ -390,7 +412,7 @@ Future<bool?> showDeleteTransactionDialog(
         SnackBar(
           content: Text(
             'Transaksi berhasil dihapus',
-            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
+            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
           ),
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
@@ -402,4 +424,3 @@ Future<bool?> showDeleteTransactionDialog(
   }
   return false;
 }
-
