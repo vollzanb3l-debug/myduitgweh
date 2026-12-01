@@ -7,31 +7,29 @@
 **Aplikasi pencatat keuangan pribadi 100% offline untuk Android — ringkas, privat, dan bergaya Neo-Brutalisme.**
 
 <p>
-  <a href="https://github.com/vollzanb3l-debug/myduitgweh/releases">
-    <img src="https://img.shields.io/badge/Versi-v1.1.0-FACC15?style=for-the-badge&logo=tag&logoColor=141414&labelColor=141414" alt="Versi v1.1.0" />
+  <a href="https://github.com/vollzanb3l-debug/myduitgweh/releases/latest">
+    <img src="https://img.shields.io/github/v/release/vollzanb3l-debug/myduitgweh?style=for-the-badge&label=Versi&color=FACC15&labelColor=141414" alt="Versi Terbaru" />
   </a>
   <img src="https://img.shields.io/badge/Platform-Android-34D399?style=for-the-badge&logo=android&logoColor=141414&labelColor=141414" alt="Android" />
   <img src="https://img.shields.io/badge/Flutter-Dart_3-4D96FF?style=for-the-badge&logo=flutter&logoColor=ffffff&labelColor=141414" alt="Flutter" />
-  <a href="https://github.com/vollzanb3l-debug/myduitgweh/actions/workflows/build_apk.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/vollzanb3l-debug/myduitgweh/build_apk.yml?style=for-the-badge&label=Build&labelColor=141414" alt="Build Status" />
-  </a>
+  <img src="https://img.shields.io/badge/Mode-100%25_Offline-A855F7?style=for-the-badge&labelColor=141414" alt="100% Offline" />
 </p>
 
 <br />
 
 <p>
-  <a href="https://github.com/vollzanb3l-debug/myduitgweh/releases/latest">
-    <img src="https://img.shields.io/badge/Download_APK-v1.1.0-FACC15?style=for-the-badge&logo=android&logoColor=141414&labelColor=141414" height="38" alt="Download APK v1.1.0" />
+  <a href="https://github.com/vollzanb3l-debug/myduitgweh/releases/latest/download/MyDuitGweh-arm64-v8a.apk">
+    <img src="https://img.shields.io/badge/Download_APK-v1.1.0_(Direct)-FACC15?style=for-the-badge&logo=android&logoColor=141414&labelColor=141414" height="40" alt="Download APK Langsung" />
   </a>
   &nbsp;
-  <a href="https://github.com/vollzanb3l-debug/myduitgweh/actions/workflows/build_apk.yml">
-    <img src="https://img.shields.io/badge/Build_Terbaru-GitHub_Actions-4D96FF?style=for-the-badge&logo=githubactions&logoColor=ffffff&labelColor=141414" height="38" alt="Build Terbaru" />
+  <a href="https://github.com/vollzanb3l-debug/myduitgweh/releases">
+    <img src="https://img.shields.io/badge/Semua_Rilis-Releases-4D96FF?style=for-the-badge&logo=github&logoColor=ffffff&labelColor=141414" height="40" alt="Semua Rilis" />
   </a>
 </p>
 
 <p>
   <a href="#fitur-utama">Fitur</a> •
-  <a href="#unduh--rilis">Unduh</a> •
+  <a href="#unduh-aplikasi">Unduh APK</a> •
   <a href="#tech-stack">Tech Stack</a> •
   <a href="#menjalankan-secara-lokal">Instalasi Dev</a> •
   <a href="CHANGELOG.md">Changelog</a>
@@ -62,16 +60,17 @@ Mulai **v1.1.0**, antarmuka mengusung gaya visual **Neo-Brutalisme** (pola *dot-
 
 ---
 
-## Unduh & Rilis
+## Unduh Aplikasi
 
-| Versi | Tanggal Rilis | Format Data | Unduhan |
-| :--- | :--- | :--- | :--- |
-| **`v1.1.0`** *(Terbaru)* | 2026-12-01 | DB `v7` • Backup `v3` | [GitHub Releases](https://github.com/vollzanb3l-debug/myduitgweh/releases/latest) • [Actions APK](https://github.com/vollzanb3l-debug/myduitgweh/actions/workflows/build_apk.yml) |
-| `v1.0.2` | 2026-11-09 | DB `v7` • Backup `v3` | [Tag v1.0.2](https://github.com/vollzanb3l-debug/myduitgweh/releases/tag/v1.0.2) |
-| `v1.0.1` | 2026-11-09 | DB `v6` • Backup `v3` | [Tag v1.0.1](https://github.com/vollzanb3l-debug/myduitgweh/releases/tag/v1.0.1) |
+Pilih versi APK yang sesuai dengan perangkat Android Anda (klik langsung untuk mengunduh file `.apk`):
 
-> **Catatan Instalasi Android:**
-> Untuk mayoritas HP Android modern (64-bit), pilih berkas `app-arm64-v8a-release.apk` agar ukuran lebih ringan. Lihat rincian perubahan lengkap di [`CHANGELOG.md`](CHANGELOG.md).
+| Paket APK | Rekomendasi Perangkat | Unduh Langsung (`v1.1.0`) |
+| :--- | :--- | :--- |
+| **`MyDuitGweh-arm64-v8a.apk`** | **Rekomendasi** — mayoritas HP Android modern (64-bit, ukuran paling ringan) | [Download APK](https://github.com/vollzanb3l-debug/myduitgweh/releases/latest/download/MyDuitGweh-arm64-v8a.apk) |
+| **`MyDuitGweh-armeabi-v7a.apk`** | HP Android lama (32-bit) | [Download APK](https://github.com/vollzanb3l-debug/myduitgweh/releases/latest/download/MyDuitGweh-armeabi-v7a.apk) |
+| **`MyDuitGweh-universal.apk`** | Semua perangkat Android (jika ragu memilih) | [Download APK](https://github.com/vollzanb3l-debug/myduitgweh/releases/latest/download/MyDuitGweh-universal.apk) |
+
+> **Informasi Versi:** Versi terbaru **`v1.1.0`** (`DB v7` • `Backup v3`). Data backup `.json` dari versi sebelumnya (`v1.0.x`) kompatibel penuh. Lihat riwayat pembaruan lengkap di [`CHANGELOG.md`](CHANGELOG.md) atau halaman [GitHub Releases](https://github.com/vollzanb3l-debug/myduitgweh/releases).
 
 ---
 
