@@ -1,137 +1,131 @@
-# MyDuitGweh 💰
+<div align="center">
 
-Aplikasi pencatat keuangan pribadi modern untuk Android yang beroperasi 100% secara offline. Dirancang dengan antarmuka yang ramah, hangat, dan menyenangkan—terinspirasi oleh nuansa platform donasi kreator Indonesia dengan dominasi warna kuning-oranye hangat (`#F9A826`) dan aksen gelap pekat (`#2B2B2B`).
+<img src="assets/icons/app_icon.png" alt="MyDuitGweh Logo" width="88" />
 
----
+# MyDuitGweh
 
-## 🌟 Fitur Utama
+**Aplikasi pencatat keuangan pribadi 100% offline untuk Android — ringkas, privat, dan bergaya Neo-Brutalisme.**
 
-### 1. 🏠 Layar Beranda (Home)
-- **Kartu Ringkasan Saldo**: Total saldo keseluruhan dengan animasi angka menghitung naik (*counting-up animation*), serta perbandingan pemasukan & pengeluaran bulan ini.
-- **Pintasan Aksi Cepat**: Tombol bulat praktis untuk *Tambah Pemasukan*, *Tambah Pengeluaran*, *Riwayat*, dan *Statistik*.
-- **Dompet Saya**: Kartu geser horizontal menampilkan rincian saldo masing-masing dompet (*Uang Harian*, *Saldo Utama*, *Tabungan*).
-- **Mini Grafik Tren Pengeluaran**: Visualisasi garis interaktif pengeluaran 7 hari terakhir.
-- **Transaksi Terakhir**: Daftar 5 transaksi terkini dengan status kategori dan tanggal.
+<p>
+  <a href="https://github.com/vollzanb3l-debug/myduitgweh/releases">
+    <img src="https://img.shields.io/badge/Versi-v1.1.0-FACC15?style=for-the-badge&logo=tag&logoColor=141414&labelColor=141414" alt="Versi v1.1.0" />
+  </a>
+  <img src="https://img.shields.io/badge/Platform-Android-34D399?style=for-the-badge&logo=android&logoColor=141414&labelColor=141414" alt="Android" />
+  <img src="https://img.shields.io/badge/Flutter-Dart_3-4D96FF?style=for-the-badge&logo=flutter&logoColor=ffffff&labelColor=141414" alt="Flutter" />
+  <a href="https://github.com/vollzanb3l-debug/myduitgweh/actions/workflows/build_apk.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/vollzanb3l-debug/myduitgweh/build_apk.yml?style=for-the-badge&label=Build&labelColor=141414" alt="Build Status" />
+  </a>
+</p>
 
-### 2. 📝 Tambah & Ubah Transaksi
-- Pilihan jenis transaksi (*Pengeluaran* / *Pemasukan*) dengan pewarnaan intuitif.
-- Input nominal rupiah otomatis dengan format instan (*currency input formatter*).
-- Grid kategori visual dengan ikon membulat dan warna tematik.
-- Pilihan dompet sumber dana, kalender pemilih tanggal, serta kolom catatan opsional.
-- Validasi input lengkap sebelum data tersimpan.
+<br />
 
-### 3. 📜 Riwayat Transaksi (History)
-- Filter rentang waktu: **Harian**, **Mingguan**, dan **Bulanan**.
-- Pengelompokan transaksi per tanggal lengkap dengan subtotal harian.
-- Geser ke kiri (*Swipe-to-delete*) untuk menghapus transaksi dengan konfirmasi dialog.
-- Ketuk transaksi untuk membuka form edit dan memperbarui data.
+<p>
+  <a href="https://github.com/vollzanb3l-debug/myduitgweh/releases/latest">
+    <img src="https://img.shields.io/badge/Download_APK-v1.1.0-FACC15?style=for-the-badge&logo=android&logoColor=141414&labelColor=141414" height="38" alt="Download APK v1.1.0" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/vollzanb3l-debug/myduitgweh/actions/workflows/build_apk.yml">
+    <img src="https://img.shields.io/badge/Build_Terbaru-GitHub_Actions-4D96FF?style=for-the-badge&logo=githubactions&logoColor=ffffff&labelColor=141414" height="38" alt="Build Terbaru" />
+  </a>
+</p>
 
-### 4. 💳 Manajemen Dompet & Transfer
-- Pengelolaan dompet fleksibel: tambah dompet baru, edit informasi, serta hapus dompet aman (hanya dapat dihapus jika belum memiliki riwayat transaksi).
-- **Transfer Antar-Dompet**: Fitur pemindahan dana antar-dompet yang otomatis tercatat sebagai sepasang transaksi terkait (pengeluaran pada dompet asal dan pemasukan pada dompet tujuan) agar saldo tetap akurat.
+<p>
+  <a href="#fitur-utama">Fitur</a> •
+  <a href="#unduh--rilis">Unduh</a> •
+  <a href="#tech-stack">Tech Stack</a> •
+  <a href="#menjalankan-secara-lokal">Instalasi Dev</a> •
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
-### 5. 🎯 Target Tabungan (Saving Goals)
-- Manajemen target impian finansial dengan progress bar persentase membulat berwarna kuning-oranye.
-- Estimasi sisa setoran yang perlu ditabung per bulan jika target memiliki tenggat waktu.
-- Fitur **Setor Tabungan** langsung ke target impian.
-- Efek perayaan sederhana (centang & status selesai) saat target tabungan berhasil tercapai.
-
-### 6. 📊 Statistik & Grafik Finansial
-- Pemilih periode fleksibel: **Minggu Ini**, **Bulan Ini**, dan **Tahun Ini** dilengkapi tombol panah geser periode sebelumnya/berikutnya.
-- Ringkasan pemasukan, pengeluaran, dan selisih bersih (*surplus* berwarna hijau, *defisit* berwarna merah).
-- **Donut/Pie Chart**: Proporsi pengeluaran per kategori dilengkapi persentase dan nominal.
-- **Bar Chart**: Perbandingan arus kas pemasukan vs pengeluaran per hari (mingguan), per minggu (bulanan), atau per bulan (tahunan).
-- Daftar **Pengeluaran Terbesar** (Top 3 Kategori).
-
-### 7. ✨ Polesan Visual & Aksesibilitas
-- Animasi transisi halus antar-layar dan animasi staggered list item.
-- Dukungan penuh **Tema Terang (Light)** dan **Tema Gelap (Dark)**.
-- Desain responsif, aman dari layout overflow pada layar kecil (lebar 320dp).
-- Ikon aplikasi bertema *MyDuitGweh* yang dikonfigurasi melalui `flutter_launcher_icons`.
+</div>
 
 ---
 
-## 🛠️ Tech Stack & Arsitektur
+## Ringkasan
 
-- **Framework**: Flutter (Dart 3)
-- **State Management**: `flutter_riverpod`
-- **Navigasi & Routing**: `go_router`
-- **Penyimpanan Lokal (Offline Database)**: `drift` (SQLite) dengan `sqlite3_flutter_libs` & `path_provider`
-- **Visualisasi Grafik**: `fl_chart`
-- **Tipografi**: `google_fonts` (Plus Jakarta Sans)
-- **Format Tanggal & Rupiah**: `intl`
-- **Ikon Aplikasi**: `flutter_launcher_icons`
+**MyDuitGweh** dirancang sebagai pencatat keuangan harian yang sederhana tanpa konsep dompet perbankan yang rumit. Seluruh data tersimpan langsung di perangkat menggunakan SQLite lokal — tanpa akun, tanpa iklan, dan tanpa koneksi internet.
+
+Mulai **v1.1.0**, antarmuka mengusung gaya visual **Neo-Brutalisme** (pola *dot-grid*, border tegas, warna cerah berkontras tinggi) dengan dukungan penuh **Mode Terang** dan **Mode Gelap**.
 
 ---
 
-## 📁 Struktur Folder Proyek
+## Fitur Utama
+
+| Modul | Deskripsi |
+| :--- | :--- |
+| **4 Kategori Duit** | Pemisahan rapi untuk **Duit Utama**, **Duit Saldo**, **Duit Tabungan**, dan **Duit Pencapaian** (target impian). |
+| **Catat Cepat Tanpa Akun** | Tambah pemasukan & pengeluaran langsung dengan nominal, kategori berwarna, tanggal, dan catatan opsional. |
+| **Riwayat Lintas Periode** | Navigasi bebas antar periode (**Harian**, **Mingguan**, **Bulanan**, **Semua**), lengkap dengan hapus atomik & penyesuaian saldo otomatis. |
+| **Statistik Interaktif** | Grafik tren 7 hari, *Donut Chart* proporsi kategori, *Bar Chart* arus kas masuk vs keluar, dan daftar pengeluaran terbesar. |
+| **Privasi & Keamanan** | Kunci aplikasi dengan **PIN 4 digit**, 2 pertanyaan pemulihan terenkripsi, serta fitur **Sembunyikan Saldo (`Rp ••••••`)** per Duit. |
+| **Backup & Restore** | Ekspor & impor seluruh data ke berkas `.json` lokal dengan sistem migrasi versi otomatis agar data lama tetap aman. |
+
+---
+
+## Unduh & Rilis
+
+| Versi | Tanggal Rilis | Format Data | Unduhan |
+| :--- | :--- | :--- | :--- |
+| **`v1.1.0`** *(Terbaru)* | 2026-12-01 | DB `v7` • Backup `v3` | [GitHub Releases](https://github.com/vollzanb3l-debug/myduitgweh/releases/latest) • [Actions APK](https://github.com/vollzanb3l-debug/myduitgweh/actions/workflows/build_apk.yml) |
+| `v1.0.2` | 2026-11-09 | DB `v7` • Backup `v3` | [Tag v1.0.2](https://github.com/vollzanb3l-debug/myduitgweh/releases/tag/v1.0.2) |
+| `v1.0.1` | 2026-11-09 | DB `v6` • Backup `v3` | [Tag v1.0.1](https://github.com/vollzanb3l-debug/myduitgweh/releases/tag/v1.0.1) |
+
+> **Catatan Instalasi Android:**
+> Untuk mayoritas HP Android modern (64-bit), pilih berkas `app-arm64-v8a-release.apk` agar ukuran lebih ringan. Lihat rincian perubahan lengkap di [`CHANGELOG.md`](CHANGELOG.md).
+
+---
+
+## Tech Stack
+
+- **Framework:** Flutter (Dart 3)
+- **State Management:** `flutter_riverpod`
+- **Database Lokal:** `drift` (SQLite) & `shared_preferences`
+- **Keamanan:** `flutter_secure_storage` & `crypto`
+- **Routing & Grafik:** `go_router`, `fl_chart`, `google_fonts`, `intl`
+
+---
+
+## Struktur Proyek
 
 ```text
 lib/
-├── main.dart                          # Titik masuk aplikasi
-├── app.dart                           # Inisialisasi konfigurasi tema, router, & Riverpod
-├── core/                              # Pondasi & utilitas global
-│   ├── constants/                     # Warna (AppColors) & konstanta (AppConstants)
-│   ├── routes/                        # Konfigurasi rute navigasi (AppRouter)
-│   ├── theme/                         # Pengaturan tema terang & gelap (AppTheme)
-│   ├── utils/                         # Formatter rupiah, tanggal, currency input, helper ikon
-│   └── widgets/                       # Widget umum (AppCard, PrimaryButton, EmptyState, dll)
-├── data/                              # Lapisan data & database lokal
-│   ├── database/                      # Drift database, skema tabel, seeding data awal
-│   ├── models/                        # Domain model (Wallet, Category, Transaction, SavingGoal)
-│   └── repositories/                  # Repository CRUD & Riverpod Stream providers
-└── features/                          # Modul berbasis fitur
-    ├── splash/                        # Layar pembuka (Splash screen)
-    ├── home/                          # Layar Beranda & overview provider
-    ├── transactions/                  # Layar Tambah Transaksi & Riwayat
-    ├── wallets/                       # Layar Dompet & Target Tabungan
-    └── statistics/                    # Layar Statistik & agregasi grafik
+├── main.dart & app.dart        # Entry point, tema, dan konfigurasi router
+├── core/                       # Tema Neo-Brutalisme, konstanta, utilitas, service backup/PIN, & widget inti
+├── data/                       # Skema Drift SQLite, model data, & repositori
+└── features/                   # Layar berbasis fitur (home, transactions, wallets, statistics, settings, security, onboarding)
+test/                           # 79+ unit, widget, migrasi backup, & regression tests
+docs/                           # Checklist QA manual sebelum rilis
 ```
 
 ---
 
-## 🚀 Cara Menjalankan Proyek
+## Menjalankan Secara Lokal
 
-### 1. Prasyarat
-- Flutter SDK (>= 3.16.0)
-- Android Studio / Android SDK / Emulator atau perangkat fisik Android yang terhubung.
+Pastikan **Flutter SDK (`>= 3.16.0`)** sudah terpasang di perangkat Anda.
 
-### 2. Pemasangan Dependensi
-Jalankan perintah berikut di root repositori:
 ```bash
+# 1. Clone repositori
+git clone https://github.com/vollzanb3l-debug/myduitgweh.git
+cd myduitgweh
+
+# 2. Pasang dependensi
 flutter pub get
-```
 
-### 3. Menjalankan Kode Generator (Drift Database)
-Jika skema database diubah:
-```bash
-flutter pub run build_runner build --delete-conflicting-outputs
-```
-
-### 4. Menjalankan Aplikasi
-```bash
-flutter run
-```
-
-### 5. Menjalankan Analisis & Unit Testing
-```bash
+# 3. Jalankan uji otomatis & analisis kode
 flutter analyze
 flutter test
+
+# 4. Jalankan aplikasi atau build APK ringan per arsitektur
+flutter run
+flutter build apk --split-per-abi --release
 ```
+
+Hasil APK release tersedia di `build/app/outputs/flutter-apk/`.
 
 ---
 
-## 📦 Pembuatan APK Release (Build APK)
+<div align="center">
 
-Untuk membuat file paket instalasi Android siap rilis (Release APK):
+Dibuat oleh **[Vollzanbel](https://github.com/vollzanb3l-debug)** • Proyek independen 100% offline.
 
-```bash
-flutter build apk --release
-```
-
-### 📍 Lokasi File Hasil:
-Setelah proses build selesai, file APK siap instal berada di:
-```text
-build/app/outputs/flutter-apk/app-release.apk
-```
-File APK tersebut dapat langsung disalin dan dipasang ke perangkat Android.
+</div>
